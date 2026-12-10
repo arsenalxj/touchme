@@ -99,11 +99,19 @@
 (() => {
   const PART_ASSETS = {
     bodyCrossed: "/parts/body_arms_crossed.png",
-    bodyStandard: "/parts/body_base.png",
+    bodySitting: "/parts/body_sitting.png",
+    legSittingFg: "/parts/leg_sitting_fg.png",
     head: "/parts/head_full.png",
     blink: "/parts/eyes_closed_patch.png",
     mouth: "/parts/mouth_open_patch.png"
   };
+
+  // Verified 0px alignment constants for sitting pose head & real knee joint on 756x1344
+  const SITTING_HEAD_SCALE = 0.945;
+  const SITTING_PIVOT_U = 512.0 / 756.0;
+  const SITTING_PIVOT_V = 321.0 / 1344.0;
+  const SITTING_KNEE_U = 340.0 / 756.0;
+  const SITTING_KNEE_V = 618.0 / 1344.0;
 
   function postToNative(payload) {
     try {
@@ -161,9 +169,22 @@
     uniform sampler2D u_tex;
     uniform float u_opacity;
     uniform float u_blush;
+    uniform float u_trimCollar;
     varying vec2 v_uv;
     void main() {
       vec4 c = texture2D(u_tex, v_uv);
+      if (u_trimCollar > 0.5) {
+        if (v_uv.y > 0.1972 && abs(v_uv.x - 0.5) < 0.032) {
+          c.a *= 1.0 - smoothstep(0.1972, 0.1992, v_uv.y);
+        }
+        if (v_uv.y > 0.186 && abs(v_uv.x - 0.5) > 0.030) {
+          float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+          float purpleTint = c.b - c.g;
+          if (purpleTint < 0.045) {
+            c.a *= 1.0 - smoothstep(0.46, 0.62, luma);
+          }
+        }
+      }
       if (u_blush > 0.001) {
         vec2 lCheek = (v_uv - vec2(0.452, 0.165)) / vec2(0.026, 0.015);
         vec2 rCheek = (v_uv - vec2(0.548, 0.165)) / vec2(0.026, 0.015);
@@ -212,7 +233,7 @@
   }
 
   let texProg, shadowProg, texLoc, shadowLoc;
-  let bodyMesh, headMesh, mouthMesh, shadowQuad;
+  let bodyMesh, sittingBodyMesh, sittingLegMesh, headMesh, mouthMesh, shadowQuad;
   const textures = {};
   let generation = 0;
   let frameRequest;
@@ -230,6 +251,7 @@
         uScale: gl.getUniformLocation(texProg, "u_scale"),
         uOpacity: gl.getUniformLocation(texProg, "u_opacity"),
         uBlush: gl.getUniformLocation(texProg, "u_blush"),
+        uTrimCollar: gl.getUniformLocation(texProg, "u_trimCollar"),
         uTex: gl.getUniformLocation(texProg, "u_tex")
       };
 
@@ -242,6 +264,8 @@
         uColor: gl.getUniformLocation(shadowProg, "u_color")
       };
       bodyMesh = buildGrid(36, 64, 0.16, 0.84, 0.16, 0.995);
+      sittingBodyMesh = buildGrid(48, 72, 0.20, 0.96, 0.15, 0.98);
+      sittingLegMesh = buildGrid(28, 44, 0.03, 0.53, 0.42, 0.84);
       headMesh = buildGrid(44, 52, 0.32, 0.68, 0.05, 0.26);
       mouthMesh = buildGrid(28, 22, 0.455, 0.545, 0.168, 0.193);
       shadowQuad = buildGrid(1, 1, 0, 1, 0, 1);
@@ -364,6 +388,7 @@
     hairTipX: 0, hairTipVX: 0,
     hairY: 0, hairVY: 0,
     hairBreezePhase: 0,
+    danglePhase: 0,
     bounceX: 0, bounceVX: 0,
     bounceY: 0, bounceVY: 0,
     prevAngleX: 0,
@@ -374,6 +399,8 @@
   const state = {
     ...neutralMotion,
     pose: "crossed",
+    pendingPose: null,
+    poseFade: 1.0,
     followMouse: true,
     autoIdle: true,
     muted: false,
@@ -452,7 +479,7 @@
 
       const chestW = gaussian(u - 0.5, v - 0.305, 0.135, 0.078);
       const shoulderW = smoothstep(0.42, 0.22, v) * smoothstep(0.16, 0.23, v);
-      const breathAmp = state.pose === "crossed" ? 1.25 : 1.0;
+      const breathAmp = 1.25;
       y -= br * (0.0055 * chestW * breathAmp + 0.0026 * shoulderW);
       x += (u - 0.5) * ASPECT * br * 0.024 * chestW * breathAmp;
 
@@ -465,27 +492,6 @@
       x += bx * 0.011 * softW + bX * 0.014 * bustW + (u - 0.5) * ASPECT * (-bY * 0.18) * bustW;
       y += by * 0.014 * softW + bY * 0.022 * bustW;
 
-      if (state.pose === "standard") {
-        const leftArmW = smoothstep(0.36, 0.27, u) * smoothstep(0.24, 0.33, v) * smoothstep(0.62, 0.52, v);
-        const rightArmW = smoothstep(0.64, 0.73, u) * smoothstep(0.24, 0.33, v) * smoothstep(0.62, 0.52, v);
-        if (leftArmW > 0.001) {
-          const a = (br - 0.5) * 0.032 - bx * 0.06;
-          const sx = (0.35 - 0.5) * ASPECT;
-          const sy = 0.27 - 0.5;
-          const dx = x - sx, dy = y - sy;
-          x = sx + dx * Math.cos(a * leftArmW) - dy * Math.sin(a * leftArmW);
-          y = sy + dx * Math.sin(a * leftArmW) + dy * Math.cos(a * leftArmW);
-        }
-        if (rightArmW > 0.001) {
-          const a = -(br - 0.5) * 0.032 - bx * 0.06;
-          const sx = (0.65 - 0.5) * ASPECT;
-          const sy = 0.27 - 0.5;
-          const dx = x - sx, dy = y - sy;
-          x = sx + dx * Math.cos(a * rightArmW) - dy * Math.sin(a * rightArmW);
-          y = sy + dx * Math.sin(a * rightArmW) + dy * Math.cos(a * rightArmW);
-        }
-      }
-
       const rightLegSide = smoothstep(0.495, 0.545, u);
       const leftLegSide = smoothstep(0.505, 0.455, u);
 
@@ -495,7 +501,7 @@
         const wholeShoeW = smoothstep(0.875, 0.910, v) * rightLegSide;
         const toeFrontW = smoothstep(0.925, 0.980, v) * rightLegSide;
 
-        const footCenterU = state.pose === "crossed" ? 0.672 : 0.555;
+        const footCenterU = 0.672;
         const footCenterX = (footCenterU - 0.5) * ASPECT;
         const kneeCenterX = (0.575 - 0.5) * ASPECT;
 
@@ -524,6 +530,122 @@
     }
 
     gl.bindBuffer(gl.ARRAY_BUFFER, bodyMesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+  }
+
+  function updateSittingBodyMesh() {
+    const ax = state.angleX / 30.0;
+    const ay = state.angleY / 30.0;
+    const br = state.breath;
+    const bx = state.bounceX * state.physicsScale;
+    const by = state.bounceY * state.physicsScale;
+    const hipPulse = state.hipRecoil * state.physicsScale;
+    const bY = state.bustY * state.physicsScale;
+    const bX = state.bustX * state.physicsScale;
+
+    const uv = sittingBodyMesh.baseUV;
+    const pos = sittingBodyMesh.posArr;
+
+    for (let i = 0; i < sittingBodyMesh.numVerts; i++) {
+      const u = uv[i * 2];
+      const v = uv[i * 2 + 1];
+
+      let x = (u - 0.5) * ASPECT;
+      let y = v - 0.5;
+
+      const torsoMask = gaussian(u - 0.645, v - 0.330, 0.125, 0.072);
+      const chestW = gaussian(u - 0.640, v - 0.332, 0.115, 0.062);
+      const bustL = gaussian(u - 0.580, v - 0.330, 0.058, 0.042);
+      const bustR = gaussian(u - 0.700, v - 0.330, 0.058, 0.042);
+      const bustW = Math.min(1.0, (bustL + bustR) * 1.15);
+
+      y -= br * (0.0048 * chestW + 0.0018 * torsoMask);
+      x += (u - 0.640) * ASPECT * br * 0.022 * chestW;
+
+      const neckCol = smoothstep(0.052, 0.020, Math.abs(u - SITTING_PIVOT_U));
+      const neckTopFollow = neckCol * smoothstep(0.260, 0.212, v) * smoothstep(0.188, 0.205, v);
+      const neckW = gaussian(u - SITTING_PIVOT_U, v - SITTING_PIVOT_V, 0.048, 0.036);
+      x += ax * (0.0115 * neckTopFollow + 0.0040 * neckW + 0.0038 * torsoMask);
+      y += ay * (0.0048 * neckTopFollow + 0.0022 * torsoMask);
+
+      x += bx * 0.009 * chestW + bX * 0.013 * bustW + (u - 0.640) * ASPECT * (-bY * 0.16) * bustW;
+      y += by * 0.011 * chestW + bY * 0.020 * bustW;
+
+      const thighW = gaussian(u - 0.545, v - 0.495, 0.145, 0.072);
+      if (thighW > 0.002) {
+        x += hipPulse * 0.0065 * thighW;
+        y -= Math.abs(hipPulse) * 0.0048 * thighW;
+      }
+
+      pos[i * 2] = x;
+      pos[i * 2 + 1] = y;
+    }
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, sittingBodyMesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+  }
+
+  function updateSittingLegMesh() {
+    const ft = state.footTap;
+    const hipPulse = state.hipRecoil * state.physicsScale;
+    const calfPulse = state.calfSway * state.physicsScale;
+    const idleDangle = state.autoIdle && !reducedMotion.matches
+      ? Math.sin(state.danglePhase * 1.38) * 0.022 * state.physicsScale
+      : 0;
+
+    const kneeX = (SITTING_KNEE_U - 0.5) * ASPECT;
+    const kneeY = SITTING_KNEE_V - 0.5;
+    const ankleX = (0.225 - 0.5) * ASPECT;
+    const ankleY = 0.715 - 0.5;
+    const shoeCenterX = (0.175 - 0.5) * ASPECT;
+    const shoeCenterY = 0.762 - 0.5;
+
+    const kneeThighW = gaussian(SITTING_KNEE_U - 0.545, SITTING_KNEE_V - 0.495, 0.145, 0.072);
+    const kneeShiftX = hipPulse * 0.0065 * kneeThighW;
+    const kneeShiftY = -Math.abs(hipPulse) * 0.0048 * kneeThighW;
+
+    const kneeAngle = idleDangle + ft * 0.115 + calfPulse * 0.062;
+    const ankleFlick = ft * 0.025 + calfPulse * 0.015;
+
+    const uv = sittingLegMesh.baseUV;
+    const pos = sittingLegMesh.posArr;
+
+    for (let i = 0; i < sittingLegMesh.numVerts; i++) {
+      const u = uv[i * 2];
+      const v = uv[i * 2 + 1];
+
+      let x = (u - 0.5) * ASPECT;
+      let y = v - 0.5;
+
+      const shoeW = smoothstep(0.695, 0.735, v);
+      if (shoeW > 0.001) {
+        const aT = ankleFlick * shoeW;
+        const cA = Math.cos(aT), sA = Math.sin(aT);
+        const dxA = x - ankleX, dyA = y - ankleY;
+        x = ankleX + dxA * cA - dyA * sA;
+        y = ankleY + dxA * sA + dyA * cA;
+        if (ft > 0.001) {
+          const shoeScale = 1.0 + ft * 0.032 * shoeW;
+          x = shoeCenterX + (x - shoeCenterX) * shoeScale;
+          y = shoeCenterY + (y - shoeCenterY) * shoeScale;
+        }
+      }
+
+      const kneeW = smoothstep(0.432, 0.478, v);
+      const theta = kneeAngle * kneeW;
+      const cK = Math.cos(theta), sK = Math.sin(theta);
+      const dxK = x - kneeX, dyK = y - kneeY;
+      x = kneeX + dxK * cK - dyK * sK;
+      y = kneeY + dxK * sK + dyK * cK;
+
+      x += kneeShiftX;
+      y += kneeShiftY;
+
+      pos[i * 2] = x;
+      pos[i * 2 + 1] = y;
+    }
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, sittingLegMesh.posBuf);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
   }
 
@@ -623,7 +745,9 @@
     const headMassW = gaussian(u - faceU, v - 0.142, 0.155, 0.100);
 
     x += ax * (0.0092 * faceCoreW + 0.0036 * headMassW);
-    y += ay * (0.0105 * faceCoreW + 0.0024 * headMassW);
+    const ayJawDamp = (opts.isSitting && ay < 0) ? (1.0 - smoothstep(0.155, 0.195, v) * 0.55) : 1.0;
+    const ayHead = (opts.isSitting && ay < 0) ? ay * 0.72 : ay;
+    y += ayHead * (0.0105 * faceCoreW * ayJawDamp + 0.0020 * headMassW * ayJawDamp);
 
     const relU = u - faceU;
     const farSideFactor = Math.max(0, relU * ax) / 0.12;
@@ -687,24 +811,37 @@
     x = pivotX + dx * cr - dy * sr;
     y = pivotY + dx * sr + dy * cr;
 
+    if (opts.isSitting) {
+      const sitPivotX = (SITTING_PIVOT_U - 0.5) * ASPECT;
+      const sitPivotY = SITTING_PIVOT_V - 0.5;
+      x = sitPivotX + (x - pivotX) * SITTING_HEAD_SCALE;
+      y = sitPivotY + (y - pivotY) * SITTING_HEAD_SCALE;
+    }
     x += bodySwayX;
-    y += bodyBreathY + ay * 0.005;
+    const headPitchY = opts.isSitting ? Math.max(0, ay) * 0.0032 : ay * 0.005;
+    y += bodyBreathY + headPitchY;
     return [x, y];
   }
 
   function getHeadTransformOpts(isMouthPatch = false) {
+    const isSitting = state.pose === "sitting";
     const ax = state.angleX / 30.0;
     const ay = state.angleY / 30.0;
     const az = state.angleZ * (Math.PI / 180.0);
     const br = state.breath;
     const ws = state.weightShift;
     const pivotY = 0.202 - 0.5;
-    const bodySwayX = Math.sin(ax * 0.024 + az * 0.13 + ws * 0.018) * (0.45 - pivotY) + ax * 0.008;
-    const bodyBreathY = -br * 0.0032 + Math.abs(ws) * 0.0022;
-    const rot = az * 0.62 + ax * 0.075;
+    const bodySwayX = isSitting
+      ? ax * 0.0045
+      : Math.sin(ax * 0.024 + az * 0.13 + ws * 0.018) * (0.45 - pivotY) + ax * 0.008;
+    const bodyBreathY = isSitting
+      ? -br * 0.0022
+      : -br * 0.0032 + Math.abs(ws) * 0.0022;
+    const rot = isSitting ? (az * 0.50 + ax * 0.055) : (az * 0.62 + ax * 0.075);
     const ph = state.hairBreezePhase;
     const breezeAmp = state.autoIdle && !reducedMotion.matches ? state.physicsScale : 0;
     return {
+      isSitting,
       ax, ay, br,
       hx: state.hairX * state.physicsScale,
       hTipX: state.hairTipX * state.physicsScale,
@@ -750,7 +887,7 @@
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
   }
 
-  function drawTexturedMesh(mesh, texture, opacity, w, h, offsetX, offsetY, scale, blushAmt = 0) {
+  function drawTexturedMesh(mesh, texture, opacity, w, h, offsetX, offsetY, scale, blushAmt = 0, trimCollar = 0) {
     if (!texture || opacity <= 0.001) return;
     gl.useProgram(texProg);
     gl.uniform2f(texLoc.uRes, w, h);
@@ -758,6 +895,7 @@
     gl.uniform1f(texLoc.uScale, scale);
     gl.uniform1f(texLoc.uOpacity, opacity);
     gl.uniform1f(texLoc.uBlush, blushAmt);
+    gl.uniform1f(texLoc.uTrimCollar, trimCollar);
 
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
     gl.enableVertexAttribArray(texLoc.aPos);
@@ -938,16 +1076,36 @@
     const hitV = normY + 0.5;
 
     let zone = null;
-    if (hitV >= 0.05 && hitV < 0.225 && hitU >= 0.32 && hitU <= 0.68) {
-      zone = "head";
-    } else if (hitV >= 0.225 && hitV <= 0.405 && hitU >= 0.30 && hitU <= 0.70) {
-      zone = "bust";
-    } else if (hitV > 0.405 && hitV <= 0.675 && hitU >= 0.28 && hitU <= 0.72) {
-      zone = "thigh";
-    } else if (hitV > 0.675 && hitV <= 0.880 && hitU >= 0.32 && hitU <= 0.72) {
-      zone = "calf";
-    } else if (hitV > 0.880 && hitV <= 0.998 && hitU >= 0.34 && hitU <= 0.76) {
-      zone = "foot";
+    if (state.pose === "sitting") {
+      if (hitV >= 0.085 && hitV < 0.260 && hitU >= 0.53 && hitU <= 0.80) {
+        zone = "head";
+      } else if (hitV >= 0.260 && hitV <= 0.405 && hitU >= 0.46 && hitU <= 0.83) {
+        zone = "bust";
+      } else if (
+        (hitV >= 0.680 && hitV <= 0.845 && hitU >= 0.04 && hitU <= 0.34) ||
+        (hitV >= 0.855 && hitV <= 0.975 && hitU >= 0.40 && hitU <= 0.56)
+      ) {
+        zone = "foot";
+      } else if (
+        (hitV >= 0.545 && hitV <= 0.745 && hitU >= 0.16 && hitU <= 0.43) ||
+        (hitV >= 0.585 && hitV <= 0.855 && hitU >= 0.41 && hitU <= 0.57)
+      ) {
+        zone = "calf";
+      } else if (hitV >= 0.405 && hitV <= 0.605 && hitU >= 0.34 && hitU <= 0.79) {
+        zone = "thigh";
+      }
+    } else {
+      if (hitV >= 0.05 && hitV < 0.225 && hitU >= 0.32 && hitU <= 0.68) {
+        zone = "head";
+      } else if (hitV >= 0.225 && hitV <= 0.405 && hitU >= 0.30 && hitU <= 0.70) {
+        zone = "bust";
+      } else if (hitV > 0.405 && hitV <= 0.675 && hitU >= 0.28 && hitU <= 0.72) {
+        zone = "thigh";
+      } else if (hitV > 0.675 && hitV <= 0.880 && hitU >= 0.32 && hitU <= 0.72) {
+        zone = "calf";
+      } else if (hitV > 0.880 && hitV <= 0.998 && hitU >= 0.34 && hitU <= 0.76) {
+        zone = "foot";
+      }
     }
 
     if (zone) {
@@ -962,14 +1120,15 @@
   function sampleCharacterHit(w, h) {
     if (!hitPoint) return;
     const { x, y, revision } = hitPoint;
-    if (reducedMotion.matches && hitPoint.pose === state.pose && hitPoint.w === w && hitPoint.h === h) return;
+    if (reducedMotion.matches && hitPoint.pose === state.pose && hitPoint.w === w && hitPoint.h === h && hitPoint.fade === state.poseFade) return;
     const col = Math.min(w - 1, Math.floor(x * w / stageWrap.clientWidth));
     const row = Math.max(0, h - 1 - Math.floor(y * h / stageWrap.clientHeight));
     gl.readPixels(col, row, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, hitPixel);
     hitPoint.pose = reducedMotion.matches ? state.pose : null;
     hitPoint.w = w;
     hitPoint.h = h;
-    const opaque = hitPixel[3] >= 18;
+    hitPoint.fade = state.poseFade;
+    const opaque = hitPixel[3] * state.poseFade >= 18;
     if (opaque !== hitPoint.opaque) {
       hitPoint.opaque = opaque;
       postToNative({ type: "hit", revision, opaque });
@@ -986,7 +1145,18 @@
       state.mouseY = Math.max(-1.2, Math.min(1.2, Number(ny) || 0));
     },
     setPose(pose) {
-      state.pose = pose === "standard" ? "standard" : "crossed";
+      const next = pose === "sitting" ? "sitting" : "crossed";
+      if (!firstFrameReported || reducedMotion.matches) {
+        state.pose = next;
+        state.pendingPose = null;
+        state.poseFade = 1.0;
+        return;
+      }
+      if (next === state.pose) {
+        state.pendingPose = null;
+        return;
+      }
+      state.pendingPose = next;
     },
     setFollowMouse(enabled) {
       state.followMouse = Boolean(enabled);
@@ -1236,6 +1406,7 @@
 
     if (state.autoIdle) {
       state.hairBreezePhase += dt;
+      state.danglePhase += dt;
     }
 
     const kBody = 44.0, dBody = 6.4;
@@ -1262,6 +1433,21 @@
     }
     if (!reducedMotion.matches) updateMotion(now, dt, isSpeaking, speakElapsed);
 
+    // Gentle 0.28s crossfade when switching between standing and sitting poses
+    if (state.pendingPose && state.pendingPose !== state.pose) {
+      state.poseFade = Math.max(0.0, state.poseFade - dt * 7.2);
+      if (state.poseFade <= 0.01) {
+        state.pose = state.pendingPose;
+        state.pendingPose = null;
+      }
+    } else if (state.poseFade < 1.0) {
+      state.poseFade = Math.min(1.0, state.poseFade + dt * 7.2);
+    }
+    // Fade the composited canvas so overlapping character layers keep their occlusion.
+    if (state.poseFade < 1 || canvas.style.opacity) {
+      canvas.style.opacity = state.poseFade < 1 ? String(state.poseFade) : "";
+    }
+
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -1269,12 +1455,18 @@
 
     const { baseScale, offsetX, offsetY } = computeLayout(w, h);
 
-    const activeBodyTex = state.pose === "crossed" ? textures.bodyCrossed : textures.bodyStandard;
-    updateBodyMesh();
-    drawTexturedMesh(bodyMesh, activeBodyTex, 1.0, w, h, offsetX, offsetY, baseScale);
+    if (state.pose === "sitting") {
+      updateSittingBodyMesh();
+      drawTexturedMesh(sittingBodyMesh, textures.bodySitting, 1, w, h, offsetX, offsetY, baseScale);
+      updateSittingLegMesh();
+      drawTexturedMesh(sittingLegMesh, textures.legSittingFg, 1, w, h, offsetX, offsetY, baseScale);
+    } else {
+      updateBodyMesh();
+      drawTexturedMesh(bodyMesh, textures.bodyCrossed, 1, w, h, offsetX, offsetY, baseScale);
+    }
 
     updateHeadMesh();
-    drawTexturedMesh(headMesh, textures.head, 1.0, w, h, offsetX, offsetY, baseScale, state.blush);
+    drawTexturedMesh(headMesh, textures.head, 1, w, h, offsetX, offsetY, baseScale, state.blush, state.pose === "sitting" ? 1.0 : 0.0);
 
     if (state.blink > 0.01) {
       drawTexturedMesh(headMesh, textures.blink, state.blink, w, h, offsetX, offsetY, baseScale);
@@ -1293,15 +1485,24 @@
     const isDark = darkQuery ? darkQuery.matches : false;
     const shCol = isDark ? [0.06, 0.02, 0.04, 0.52] : [0.24, 0.17, 0.21, 0.24];
 
-    const leftFootX = (0.450 - 0.5) * ASPECT;
-    const rightFootX = ((state.pose === "crossed" ? 0.668 : 0.552) - 0.5) * ASPECT;
-    const leftFootY = 0.968 - 0.5;
-    const rightFootY = (state.pose === "crossed" ? 0.978 : 0.968) - 0.5;
-    drawFloorShadow(leftFootX, leftFootY, 0.050, 0.014, shCol, w, h, offsetX, offsetY, baseScale);
+    if (state.pose === "sitting") {
+      const chairX = (0.60 - 0.5) * ASPECT;
+      const chairY = 0.845 - 0.5;
+      drawFloorShadow(chairX, chairY, 0.22, 0.032, [shCol[0], shCol[1], shCol[2], shCol[3] * 0.75], w, h, offsetX, offsetY, baseScale);
+      const supFootX = (0.480 - 0.5) * ASPECT;
+      const supFootY = 0.955 - 0.5;
+      drawFloorShadow(supFootX, supFootY, 0.056, 0.015, shCol, w, h, offsetX, offsetY, baseScale);
+    } else {
+      const leftFootX = (0.450 - 0.5) * ASPECT;
+      const rightFootX = (0.668 - 0.5) * ASPECT;
+      const leftFootY = 0.968 - 0.5;
+      const rightFootY = 0.978 - 0.5;
+      drawFloorShadow(leftFootX, leftFootY, 0.050, 0.014, shCol, w, h, offsetX, offsetY, baseScale);
 
-    const ft = state.footTap;
-    const rCol = [shCol[0], shCol[1], shCol[2], shCol[3] * (1.0 - ft * 0.45)];
-    drawFloorShadow(rightFootX + ft * 0.004, rightFootY + ft * 0.003, 0.052 * (1.0 + ft * 0.28), 0.015 * (1.0 + ft * 0.30), rCol, w, h, offsetX, offsetY, baseScale);
+      const ft = state.footTap;
+      const rCol = [shCol[0], shCol[1], shCol[2], shCol[3] * (1.0 - ft * 0.45)];
+      drawFloorShadow(rightFootX + ft * 0.004, rightFootY + ft * 0.003, 0.052 * (1.0 + ft * 0.28), 0.015 * (1.0 + ft * 0.30), rCol, w, h, offsetX, offsetY, baseScale);
+    }
     if (!firstFrameReported && !gl.isContextLost()) {
       firstFrameReported = true;
       postToNative({ type: "ready" });

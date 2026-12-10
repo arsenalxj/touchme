@@ -27,9 +27,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     private var webView: StageWebView?
     private let hitTester = RenderedHitTester()
     private var pointerTimer: Timer?
+    private var poseSwitchTimer: Timer?
+    private let poseSwitchInterval: TimeInterval = 180.0
 
     private var webReady = false
     private var isPointerCaptured = false
+    private var isSpeaking = false
     private var lastPointerSent: CGPoint = CGPoint(x: -99999, y: -99999)
     private var lastPointerFrame: CGRect?
 
@@ -50,21 +53,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         setupPanelAndWebView(stageHTMLURL: resources.stageHTML, partsDirURL: resources.partsDir)
         setupStatusBar()
         startPointerLoop()
+        scheduleNextPoseSwitch(after: poseSwitchInterval)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         pointerTimer?.invalidate()
+        poseSwitchTimer?.invalidate()
         speech.stop()
     }
 
     private func setupSpeechCallbacks() {
         speech.onStart = { [weak self] id in
+            self?.isSpeaking = true
             self?.evalJS("window.touchMeBridge && window.touchMeBridge.onNativeSpeechStart(\(id));")
         }
         speech.onProgress = { [weak self] id, charIndex in
             self?.evalJS("window.touchMeBridge && window.touchMeBridge.onNativeSpeechProgress(\(id), \(charIndex));")
         }
         speech.onFinish = { [weak self] id in
+            self?.isSpeaking = false
             self?.evalJS("window.touchMeBridge && window.touchMeBridge.onNativeSpeechEnd(\(id));")
         }
     }
@@ -160,7 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
         menu.addItem(.separator())
 
-        // 姿态子菜单
+        // 姿态子菜单（仅保留抱胸站姿与高管坐姿 + 定时自动切换）
         let poseMenuItem = NSMenuItem(title: "姿态", action: nil, keyEquivalent: "")
         let poseSub = NSMenu()
         for pose in CharacterPose.allCases {
@@ -170,6 +177,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             item.state = (state.pose == pose) ? .on : .off
             poseSub.addItem(item)
         }
+        poseSub.addItem(.separator())
+        let autoSwitchItem = NSMenuItem(
+            title: "自动定时切换（每 3 分钟）",
+            action: #selector(toggleAutoPoseSwitch),
+            keyEquivalent: ""
+        )
+        autoSwitchItem.target = self
+        autoSwitchItem.state = state.autoPoseSwitch ? .on : .off
+        poseSub.addItem(autoSwitchItem)
         poseMenuItem.submenu = poseSub
         menu.addItem(poseMenuItem)
 
@@ -245,8 +261,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         guard let raw = sender.representedObject as? String, let pose = CharacterPose(rawValue: raw) else { return }
         state.pose = pose
         syncAllSettingsToWeb()
-        updateHitTestAndPointer(forcePointerPush: false)
+        updateHitTestAndPointer(forcePointerPush: true)
         refreshStatusMenu()
+        scheduleNextPoseSwitch(after: poseSwitchInterval)
+        log("Manually switched pose to \(pose.rawValue)")
+    }
+
+    @objc private func toggleAutoPoseSwitch() {
+        state.autoPoseSwitch.toggle()
+        if state.autoPoseSwitch {
+            scheduleNextPoseSwitch(after: poseSwitchInterval)
+        } else {
+            poseSwitchTimer?.invalidate()
+            poseSwitchTimer = nil
+        }
+        refreshStatusMenu()
+        log("Auto pose switch \(state.autoPoseSwitch ? "enabled (every \(Int(poseSwitchInterval))s)" : "disabled")")
+    }
+
+    private func scheduleNextPoseSwitch(after delay: TimeInterval) {
+        poseSwitchTimer?.invalidate()
+        poseSwitchTimer = nil
+        guard state.autoPoseSwitch else { return }
+        let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.performScheduledPoseSwitch()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        poseSwitchTimer = timer
+    }
+
+    private func performScheduledPoseSwitch() {
+        guard state.autoPoseSwitch else { return }
+        if !state.isVisible || !webReady || isPointerCaptured || isSpeaking {
+            scheduleNextPoseSwitch(after: 10.0)
+            return
+        }
+        state.pose = (state.pose == .crossed) ? .sitting : .crossed
+        syncAllSettingsToWeb()
+        updateHitTestAndPointer(forcePointerPush: true)
+        refreshStatusMenu()
+        log("Auto-switched pose to \(state.pose.rawValue)")
+        scheduleNextPoseSwitch(after: poseSwitchInterval)
     }
 
     @objc private func selectSizePreset(_ sender: NSMenuItem) {
@@ -334,8 +391,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         lastPointerSent = mouse
         lastPointerFrame = frame
 
-        let headCenterX = frame.midX
-        let headCenterY = frame.minY + frame.height * 0.83
+        let headCenterX = state.pose == .sitting ? (frame.minX + frame.width * 0.677) : frame.midX
+        let headCenterY = frame.minY + frame.height * (state.pose == .sitting ? 0.76 : 0.83)
         let scaleX = max(frame.width * 1.15, 420.0)
         let scaleY = max(frame.height * 0.75, 420.0)
 
@@ -355,7 +412,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             log("WebGL context lost")
         case "ready":
             webReady = true
-            log("WebGL stage ready (5 textures loaded)")
+            log("WebGL stage ready (6 textures loaded, pose=\(state.pose.rawValue), autoPoseSwitch=\(state.autoPoseSwitch))")
             syncAllSettingsToWeb()
             updateHitTestAndPointer(forcePointerPush: true)
         case "hit":
@@ -368,6 +425,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                 speech.speak(text, id: id)
             }
         case "stopSpeak":
+            isSpeaking = false
             speech.stop()
         case "tap":
             let zone = payload["zone"] as? String ?? "unknown"

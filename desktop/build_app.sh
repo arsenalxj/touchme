@@ -36,7 +36,8 @@ cp "${ROOT_DIR}/Resources/stage.html" "${RESOURCES_DIR}/stage.html"
 
 REQUIRED_PARTS=(
   "body_arms_crossed.png"
-  "body_base.png"
+  "body_sitting.png"
+  "leg_sitting_fg.png"
   "head_full.png"
   "eyes_closed_patch.png"
   "mouth_open_patch.png"

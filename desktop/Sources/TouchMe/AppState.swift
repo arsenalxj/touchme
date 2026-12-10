@@ -3,12 +3,12 @@ import Foundation
 
 enum CharacterPose: String, CaseIterable {
     case crossed
-    case standard
+    case sitting
 
     var title: String {
         switch self {
         case .crossed: return "抱胸站姿"
-        case .standard: return "标准站姿"
+        case .sitting: return "高管坐姿"
         }
     }
 }
@@ -39,6 +39,7 @@ enum WindowSizePreset: String, CaseIterable {
 final class AppState {
     private enum Keys {
         static let pose = "touchme.pose"
+        static let autoPoseSwitch = "touchme.autoPoseSwitch"
         static let sizePreset = "touchme.sizePreset"
         static let alwaysOnTop = "touchme.alwaysOnTop"
         static let clickThroughLocked = "touchme.clickThroughLocked"
@@ -56,6 +57,10 @@ final class AppState {
 
     var pose: CharacterPose {
         didSet { defaults.set(pose.rawValue, forKey: Keys.pose) }
+    }
+
+    var autoPoseSwitch: Bool {
+        didSet { defaults.set(autoPoseSwitch, forKey: Keys.autoPoseSwitch) }
     }
 
     var sizePreset: WindowSizePreset {
@@ -103,6 +108,7 @@ final class AppState {
 
     init() {
         self.pose = CharacterPose(rawValue: defaults.string(forKey: Keys.pose) ?? "") ?? .crossed
+        self.autoPoseSwitch = defaults.object(forKey: Keys.autoPoseSwitch) as? Bool ?? true
         self.sizePreset = WindowSizePreset(rawValue: defaults.string(forKey: Keys.sizePreset) ?? "") ?? .medium
         self.alwaysOnTop = defaults.object(forKey: Keys.alwaysOnTop) as? Bool ?? true
         self.clickThroughLocked = defaults.object(forKey: Keys.clickThroughLocked) as? Bool ?? false
