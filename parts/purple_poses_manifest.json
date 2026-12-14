@@ -35,12 +35,12 @@
     "head_min_u": 0.065,
     "head_max_u": 0.345,
     "eye_L_uv": [
-      0.195,
-      0.254
+      0.193116,
+      0.26123
     ],
     "eye_R_uv": [
-      0.258,
-      0.238
+      0.253081,
+      0.244492
     ],
     "mouth_uv": [
       0.2432,
@@ -101,7 +101,181 @@
     "calf_pivot_uv": [
       0.68,
       0.52
-    ]
+    ],
+    "cheek_L_uv": [
+      0.203792,
+      0.284914
+    ],
+    "cheek_R_uv": [
+      0.263757,
+      0.268175
+    ],
+    "eyes_v2": {
+      "L": {
+        "center_uv": [
+          0.193116,
+          0.26123
+        ],
+        "radius_uv": [
+          0.006131,
+          0.004139
+        ],
+        "aperture_uv": [
+          0.022711,
+          0.004768
+        ]
+      },
+      "R": {
+        "center_uv": [
+          0.253081,
+          0.244492
+        ],
+        "radius_uv": [
+          0.006131,
+          0.004139
+        ],
+        "aperture_uv": [
+          0.02503,
+          0.004915
+        ]
+      },
+      "parts": {
+        "eye_L_sclera": {
+          "file": "purple_eyes/purple_sofa_eye_L_sclera.png",
+          "uv_bounds": [
+            0.18024,
+            0.254425,
+            0.210162,
+            0.266381
+          ],
+          "png_size": [
+            61,
+            32
+          ]
+        },
+        "eye_L_iris": {
+          "file": "purple_eyes/purple_sofa_eye_L_iris.png",
+          "uv_bounds": [
+            0.183674,
+            0.252585,
+            0.200351,
+            0.264174
+          ],
+          "png_size": [
+            34,
+            32
+          ]
+        },
+        "eye_L_gloss": {
+          "file": "purple_eyes/purple_sofa_eye_L_gloss.png",
+          "uv_bounds": [
+            0.188334,
+            0.257,
+            0.196918,
+            0.263438
+          ],
+          "png_size": [
+            18,
+            18
+          ]
+        },
+        "eye_L_lash": {
+          "file": "purple_eyes/purple_sofa_eye_L_lash.png",
+          "uv_bounds": [
+            0.172638,
+            0.245228,
+            0.210897,
+            0.269692
+          ],
+          "png_size": [
+            78,
+            66
+          ]
+        },
+        "eye_R_sclera": {
+          "file": "purple_eyes/purple_sofa_eye_R_sclera.png",
+          "uv_bounds": [
+            0.239347,
+            0.235295,
+            0.270494,
+            0.25001
+          ],
+          "png_size": [
+            64,
+            40
+          ]
+        },
+        "eye_R_iris": {
+          "file": "purple_eyes/purple_sofa_eye_R_iris.png",
+          "uv_bounds": [
+            0.243516,
+            0.235847,
+            0.260194,
+            0.247619
+          ],
+          "png_size": [
+            34,
+            32
+          ]
+        },
+        "eye_R_gloss": {
+          "file": "purple_eyes/purple_sofa_eye_R_gloss.png",
+          "uv_bounds": [
+            0.247195,
+            0.240261,
+            0.258967,
+            0.246883
+          ],
+          "png_size": [
+            24,
+            18
+          ]
+        },
+        "eye_R_lash": {
+          "file": "purple_eyes/purple_sofa_eye_R_lash.png",
+          "uv_bounds": [
+            0.226103,
+            0.22573,
+            0.283493,
+            0.251666
+          ],
+          "png_size": [
+            117,
+            70
+          ]
+        },
+        "blink": {
+          "file": "purple_eyes/purple_sofa_blink.png",
+          "uv_bounds": [
+            0.163073,
+            0.21874,
+            0.289624,
+            0.274474
+          ],
+          "png_size": [
+            258,
+            152
+          ]
+        }
+      },
+      "qa": {
+        "rest_mae": 4.993,
+        "align_no_eyes": {
+          "scale": 1.0,
+          "rot_deg": 0.0,
+          "dx_px": 0.0,
+          "dy_px": 0.0,
+          "anchor_l1": 1.338
+        },
+        "align_closed": {
+          "scale": 1.0,
+          "rot_deg": 0.0,
+          "dx_px": 0.0,
+          "dy_px": 0.0,
+          "anchor_l1": 1.342
+        }
+      }
+    }
   },
   "purple_kneel": {
     "width": 756,
@@ -139,12 +313,12 @@
     "head_min_u": 0.33,
     "head_max_u": 0.635,
     "eye_L_uv": [
-      0.465,
-      0.185
+      0.467703,
+      0.187241
     ],
     "eye_R_uv": [
-      0.56,
-      0.196
+      0.555887,
+      0.19751
     ],
     "mouth_uv": [
       0.4909,
@@ -201,7 +375,181 @@
     "foot_uv": [
       0.835,
       0.845
-    ]
+    ],
+    "cheek_L_uv": [
+      0.458743,
+      0.211728
+    ],
+    "cheek_R_uv": [
+      0.546927,
+      0.221996
+    ],
+    "eyes_v2": {
+      "L": {
+        "center_uv": [
+          0.467703,
+          0.187241
+        ],
+        "radius_uv": [
+          0.009491,
+          0.004805
+        ],
+        "aperture_uv": [
+          0.029998,
+          0.005009
+        ]
+      },
+      "R": {
+        "center_uv": [
+          0.555887,
+          0.19751
+        ],
+        "radius_uv": [
+          0.00942,
+          0.004769
+        ],
+        "aperture_uv": [
+          0.035701,
+          0.004884
+        ]
+      },
+      "parts": {
+        "eye_L_sclera": {
+          "file": "purple_eyes/purple_kneel_eye_L_sclera.png",
+          "uv_bounds": [
+            0.449449,
+            0.180449,
+            0.488485,
+            0.191665
+          ],
+          "png_size": [
+            70,
+            36
+          ]
+        },
+        "eye_L_iris": {
+          "file": "purple_eyes/purple_kneel_eye_L_iris.png",
+          "uv_bounds": [
+            0.457031,
+            0.177605,
+            0.481184,
+            0.190243
+          ],
+          "png_size": [
+            43,
+            40
+          ]
+        },
+        "eye_L_gloss": {
+          "file": "purple_eyes/purple_kneel_eye_L_gloss.png",
+          "uv_bounds": [
+            0.458435,
+            0.182502,
+            0.472478,
+            0.189453
+          ],
+          "png_size": [
+            25,
+            22
+          ]
+        },
+        "eye_L_lash": {
+          "file": "purple_eyes/purple_kneel_eye_L_lash.png",
+          "uv_bounds": [
+            0.439619,
+            0.174604,
+            0.500843,
+            0.193402
+          ],
+          "png_size": [
+            109,
+            60
+          ]
+        },
+        "eye_R_sclera": {
+          "file": "purple_eyes/purple_kneel_eye_R_sclera.png",
+          "uv_bounds": [
+            0.532016,
+            0.190401,
+            0.578355,
+            0.202249
+          ],
+          "png_size": [
+            82,
+            38
+          ]
+        },
+        "eye_R_iris": {
+          "file": "purple_eyes/purple_kneel_eye_R_iris.png",
+          "uv_bounds": [
+            0.544935,
+            0.188189,
+            0.569368,
+            0.200827
+          ],
+          "png_size": [
+            44,
+            40
+          ]
+        },
+        "eye_R_gloss": {
+          "file": "purple_eyes/purple_kneel_eye_R_gloss.png",
+          "uv_bounds": [
+            0.54662,
+            0.192455,
+            0.558696,
+            0.199563
+          ],
+          "png_size": [
+            22,
+            22
+          ]
+        },
+        "eye_R_lash": {
+          "file": "purple_eyes/purple_kneel_eye_R_lash.png",
+          "uv_bounds": [
+            0.527242,
+            0.181396,
+            0.593801,
+            0.20525
+          ],
+          "png_size": [
+            118,
+            76
+          ]
+        },
+        "blink": {
+          "file": "purple_eyes/purple_kneel_blink.png",
+          "uv_bounds": [
+            0.43316,
+            0.166863,
+            0.599699,
+            0.20525
+          ],
+          "png_size": [
+            296,
+            122
+          ]
+        }
+      },
+      "qa": {
+        "rest_mae": 3.931,
+        "align_no_eyes": {
+          "scale": 1.0,
+          "rot_deg": 0.0,
+          "dx_px": 0.0,
+          "dy_px": 0.0,
+          "anchor_l1": 1.25
+        },
+        "align_closed": {
+          "scale": 1.0,
+          "rot_deg": 0.0,
+          "dx_px": 0.0,
+          "dy_px": 0.0,
+          "anchor_l1": 1.287
+        }
+      }
+    }
   },
   "purple_floor": {
     "width": 756,
@@ -251,12 +599,12 @@
     "head_min_u": 0.19,
     "head_max_u": 0.435,
     "eye_L_uv": [
-      0.328,
-      0.194
+      0.328865,
+      0.197165
     ],
     "eye_R_uv": [
-      0.408,
-      0.205
+      0.401782,
+      0.206363
     ],
     "mouth_uv": [
       0.35414,
@@ -317,6 +665,180 @@
     "heel_fg_uv": [
       0.884,
       0.865
-    ]
+    ],
+    "cheek_L_uv": [
+      0.318301,
+      0.221449
+    ],
+    "cheek_R_uv": [
+      0.391218,
+      0.230647
+    ],
+    "eyes_v2": {
+      "L": {
+        "center_uv": [
+          0.328865,
+          0.197165
+        ],
+        "radius_uv": [
+          0.007476,
+          0.003785
+        ],
+        "aperture_uv": [
+          0.027705,
+          0.004064
+        ]
+      },
+      "R": {
+        "center_uv": [
+          0.401782,
+          0.206363
+        ],
+        "radius_uv": [
+          0.006702,
+          0.003393
+        ],
+        "aperture_uv": [
+          0.025444,
+          0.004334
+        ]
+      },
+      "parts": {
+        "eye_L_sclera": {
+          "file": "purple_eyes/purple_floor_eye_L_sclera.png",
+          "uv_bounds": [
+            0.313585,
+            0.191133,
+            0.348971,
+            0.201689
+          ],
+          "png_size": [
+            66,
+            35
+          ]
+        },
+        "eye_L_iris": {
+          "file": "purple_eyes/purple_floor_eye_L_iris.png",
+          "uv_bounds": [
+            0.320019,
+            0.189625,
+            0.340125,
+            0.20003
+          ],
+          "png_size": [
+            38,
+            34
+          ]
+        },
+        "eye_L_gloss": {
+          "file": "purple_eyes/purple_floor_eye_L_gloss.png",
+          "uv_bounds": [
+            0.323504,
+            0.190229,
+            0.336908,
+            0.199276
+          ],
+          "png_size": [
+            25,
+            30
+          ]
+        },
+        "eye_L_lash": {
+          "file": "purple_eyes/purple_floor_eye_L_lash.png",
+          "uv_bounds": [
+            0.303398,
+            0.185252,
+            0.355673,
+            0.203046
+          ],
+          "png_size": [
+            98,
+            59
+          ]
+        },
+        "eye_R_sclera": {
+          "file": "purple_eyes/purple_floor_eye_R_sclera.png",
+          "uv_bounds": [
+            0.384893,
+            0.201387,
+            0.419475,
+            0.209982
+          ],
+          "png_size": [
+            64,
+            28
+          ]
+        },
+        "eye_R_iris": {
+          "file": "purple_eyes/purple_floor_eye_R_iris.png",
+          "uv_bounds": [
+            0.39374,
+            0.199427,
+            0.411969,
+            0.208927
+          ],
+          "png_size": [
+            34,
+            32
+          ]
+        },
+        "eye_R_gloss": {
+          "file": "purple_eyes/purple_floor_eye_R_gloss.png",
+          "uv_bounds": [
+            0.394812,
+            0.200784,
+            0.410897,
+            0.208324
+          ],
+          "png_size": [
+            30,
+            25
+          ]
+        },
+        "eye_R_lash": {
+          "file": "purple_eyes/purple_floor_eye_R_lash.png",
+          "uv_bounds": [
+            0.375511,
+            0.193094,
+            0.429394,
+            0.212848
+          ],
+          "png_size": [
+            100,
+            66
+          ]
+        },
+        "blink": {
+          "file": "purple_eyes/purple_floor_blink.png",
+          "uv_bounds": [
+            0.296428,
+            0.18103,
+            0.431002,
+            0.216768
+          ],
+          "png_size": [
+            251,
+            118
+          ]
+        }
+      },
+      "qa": {
+        "rest_mae": 3.496,
+        "align_no_eyes": {
+          "scale": 1.0,
+          "rot_deg": 0.0,
+          "dx_px": 0.0,
+          "dy_px": 0.0,
+          "anchor_l1": 1.275
+        },
+        "align_closed": {
+          "scale": 1.0,
+          "rot_deg": 0.0,
+          "dx_px": 0.0,
+          "dy_px": 0.0,
+          "anchor_l1": 1.291
+        }
+      }
+    }
   }
 }

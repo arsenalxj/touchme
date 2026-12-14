@@ -59,12 +59,17 @@ final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Send
             targetURL = stageHTMLURL
             mimeType = "text/html; charset=utf-8"
         } else if path.hasPrefix("/parts/") {
-            let filename = URL(fileURLWithPath: path).lastPathComponent
-            guard !filename.isEmpty, !filename.contains("..") else {
+            let relPath = String(path.dropFirst("/parts/".count))
+            let components = relPath.split(separator: "/")
+            guard !relPath.isEmpty,
+                  !relPath.contains(".."),
+                  !relPath.contains("\\"),
+                  !components.isEmpty,
+                  components.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }) else {
                 urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
                 return
             }
-            targetURL = partsDirectoryURL.appendingPathComponent(filename)
+            targetURL = partsDirectoryURL.appendingPathComponent(relPath)
             mimeType = "image/png"
         } else {
             urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))

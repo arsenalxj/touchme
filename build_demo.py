@@ -609,6 +609,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="part-chip"><span>紫裙跪地 S 曲线</span><span>purple_kneel.png</span></div>
         <div class="part-chip"><span>紫裙坐地斜角后撑</span><span>purple_floor.png</span></div>
         <div class="part-chip"><span>紫裙坐地膝下前景腿</span><span>purple_floor_leg_fg.png</span></div>
+        <div class="part-chip"><span>紫裙三姿果冻眼+闭眼</span><span>purple_eyes/* (27 张)</span></div>
       </div>
     </section>
   </aside>
@@ -645,11 +646,12 @@ const PART_ASSETS = {
   purpleFloorHandFg: "__PURPLE_FLOOR_HAND_FG_DATA_URI__",
   purpleFloorLegFg: "__PURPLE_FLOOR_LEG_FG_DATA_URI__"
 };
+const PURPLE_EYE_ASSETS = __PURPLE_EYE_ASSETS_JSON__;
 
 const HEAD_V2 = __HEAD_V2_MANIFEST_JSON__;
 const PURPLE_POSES = __PURPLE_POSES_MANIFEST_JSON__;
 
-const TOTAL_TEXTURES = 28;
+const TOTAL_TEXTURES = Object.keys(PART_ASSETS).length + Object.keys(PURPLE_EYE_ASSETS).length;
 // Measured exact sitting head & knee-joint alignment on 756x1344 canvas (0px seamless fit)
 const SITTING_HEAD_SCALE = 0.945;
 const SITTING_PIVOT_U = 512.0 / 756.0; // 0.6772
@@ -692,6 +694,9 @@ const FS_TEX_SRC = `
   uniform sampler2D u_tex;
   uniform float u_opacity;
   uniform float u_blush;
+  uniform vec2 u_cheekL;
+  uniform vec2 u_cheekR;
+  uniform vec2 u_cheekRad;
   uniform float u_trimCollar;
   uniform float u_alphaCutoff;
   uniform float u_glassesGlint;
@@ -715,10 +720,10 @@ const FS_TEX_SRC = `
         }
       }
     }
-    // Subtle rosy cheek blush tint when teasing/scolding reaction is active
+    // Subtle rosy cheek blush tint when teasing/scolding reaction is active (supports OL + all 3 Purple poses!)
     if (u_blush > 0.001) {
-      vec2 lCheek = (v_uv - vec2(0.452, 0.165)) / vec2(0.026, 0.015);
-      vec2 rCheek = (v_uv - vec2(0.548, 0.165)) / vec2(0.026, 0.015);
+      vec2 lCheek = (v_uv - u_cheekL) / u_cheekRad;
+      vec2 rCheek = (v_uv - u_cheekR) / u_cheekRad;
       float wL = exp(-0.5 * dot(lCheek, lCheek));
       float wR = exp(-0.5 * dot(rCheek, rCheek));
       float bw = clamp((wL + wR) * 0.42 * u_blush, 0.0, 0.45);
@@ -937,6 +942,23 @@ const eyeLLashMesh   = buildSubPartGrid(14, 10, HEAD_V2.parts.eye_L_lash.uv_boun
 const eyeRLashMesh   = buildSubPartGrid(14, 10, HEAD_V2.parts.eye_R_lash.uv_bounds);
 const glassesMesh    = buildSubPartGrid(20, 10, HEAD_V2.parts.glasses.uv_bounds);
 
+// Purple Poses Head v2 tight-cropped 2x-HD eye & zero-ghosting blink sub-meshes
+const purpleEyeMeshes = {};
+for (const pid of ["purple_sofa", "purple_kneel", "purple_floor"]) {
+  const ep = PURPLE_POSES[pid].eyes_v2.parts;
+  purpleEyeMeshes[pid] = {
+    eyeLSclera: buildSubPartGrid(12, 8, ep.eye_L_sclera.uv_bounds),
+    eyeRSclera: buildSubPartGrid(12, 8, ep.eye_R_sclera.uv_bounds),
+    eyeLIris:   buildSubPartGrid(10, 10, ep.eye_L_iris.uv_bounds),
+    eyeRIris:   buildSubPartGrid(10, 10, ep.eye_R_iris.uv_bounds),
+    eyeLGloss:  buildSubPartGrid(8, 8, ep.eye_L_gloss.uv_bounds),
+    eyeRGloss:  buildSubPartGrid(8, 8, ep.eye_R_gloss.uv_bounds),
+    eyeLLash:   buildSubPartGrid(14, 10, ep.eye_L_lash.uv_bounds),
+    eyeRLash:   buildSubPartGrid(14, 10, ep.eye_R_lash.uv_bounds),
+    blink:      buildSubPartGrid(18, 12, ep.blink.uv_bounds)
+  };
+}
+
 // Load textures
 const textures = {};
 let loadedCount = 0;
@@ -1041,6 +1063,7 @@ const state = {
   calfSway: 0, calfSwayV: 0,
   headDodgeX: 0, headDodgeVX: 0,
   headDodgeY: 0, headDodgeVY: 0,
+  earringX: 0, earringVX: 0,
 
   // Glance down reaction when heels are clicked
   glanceDownUntil: 0,
@@ -1402,15 +1425,21 @@ function evalPurpleNeckDelta(ax, ay, az, br) {
   return { x: neckBendX, y: neckBendY };
 }
 
-// Independent Head+Hair+Earrings Mesh Updater for #08 Purple Poses!
-// 100% rigid-body whole-head rotation around neck pivot synced 1:1 with Body->Neck FK
-// + OL-proven length-preserving circular-arc pendulum hair & silver tassel earring physics
-// + pose-native razor-sharp anatomical mouth & lower-jaw hinge!
-function updatePurpleHeadMesh(mesh, cfg, opts, explodeX = 0, explodeY = 0) {
+// Independent Head+Hair+Earrings+Eyes Mesh Pipeline for #08 Purple Poses!
+// Matches OL Head v2 flagship quality:
+//   - 100% rigid-body whole-head rotation around neck pivot synced 1:1 with Body->Neck FK
+//   - 3D spherical/cylindrical head-turn depth parallax + chinAnchor lock
+//   - 5 zero-ghosting pure-mesh facial expressions + idle brow lift (tilted face-local coords!)
+//   - Independent silver tassel earring low-damping pendulum physics (using earring_L/R_uv!)
+//   - Length-preserving circular-arc pendulum hair physics
+//   - Zero-overlap outer-rim-locked anatomical mouth & lower-jaw hinge
+function preparePurpleHeadContext(cfg, opts, explodeX = 0, explodeY = 0) {
   const {
-    ax, ay, az, br, hx, hTipX, hy, breezeL, breezeR, blink, mouth, mouthForm, gazeX, gazeY,
+    ax, ay, az, br, hx, hTipX, hy, breezeL, breezeR, blink, mouth, mouthForm,
+    earringX = 0,
+    scoldSquint = 0, surpriseWide = 0, smirkBrow = 0, coolGlance = 0, poutAnnoy = 0, idleBrowLift = 0,
     maxRightHairOut = 0.110, maxRightHairIn = 0.048, rollZDeg = 7.2, rollXDeg = 1.4,
-    isMouthPatch = false
+    isMouthPatch = false, isEyePart = false, skipEyeExpr = false
   } = opts;
   const aspect = cfg.aspect;
   const axN = Math.max(-1.0, Math.min(1.0, ax / 30.0));
@@ -1428,172 +1457,441 @@ function updatePurpleHeadMesh(mesh, cfg, opts, explodeX = 0, explodeY = 0) {
 
   const pxN = (nu - 0.5) * aspect;
   const pyN = nv - 0.5;
-  // Whole-head rigid rotation around neck pivot (100% uniform across skull, jaw, hair, earrings & mouth patch!)
   const rot = (azN * rollZDeg + axN * rollXDeg) * Math.PI / 180.0;
   const cr = Math.cos(rot), sr = Math.sin(rot);
 
-  // Length-preserving bilateral hair arc-pendulum pivots (at left/right temple-ear roots)
   const pLx = (cfg.hair_L_pivot_uv[0] - 0.5) * aspect;
   const pLy = cfg.hair_L_pivot_uv[1] - 0.5;
   const pRx = (cfg.hair_R_pivot_uv[0] - 0.5) * aspect;
   const pRy = cfg.hair_R_pivot_uv[1] - 0.5;
+
+  // Silver tassel earring pivot points (stud sits ~0.018 above earring center along face-up axis)
+  const earStudUp = 0.018;
+  const eStudLx = ((cfg.earring_L_uv[0] - 0.5) * aspect) + earStudUp * sT;
+  const eStudLy = (cfg.earring_L_uv[1] - 0.5) - earStudUp * cT;
+  const eStudRx = ((cfg.earring_R_uv[0] - 0.5) * aspect) + earStudUp * sT;
+  const eStudRy = (cfg.earring_R_uv[1] - 0.5) - earStudUp * cT;
 
   const softClampAsym = (val, negLim, posLim) => {
     if (val >= 0) return posLim * Math.tanh(val / Math.max(0.0005, posLim));
     return -negLim * Math.tanh(-val / Math.max(0.0005, negLim));
   };
 
-  // Left hair: negative angle swings outward (left, airy), positive swings inward (gently cushioned!)
   const angMidL = softClampAsym(hx * 0.085 + breezeL * 0.018, 0.110, 0.045);
   const angTipL = softClampAsym(hTipX * 0.105 + breezeL * 0.024, 0.138, 0.055);
-  // Right hair: positive angle swings outward (right), negative swings inward (gently cushioned!)
   const angMidR = softClampAsym(hx * 0.085 + breezeR * 0.018, maxRightHairIn, maxRightHairOut);
   const angTipR = softClampAsym(hTipX * 0.105 + breezeR * 0.024, maxRightHairIn * 1.15, maxRightHairOut * 1.22);
 
+  // Face-local coordinates of eye L & R (for tilted pure-mesh expressions)
+  const toFaceLocal = (uPt, vPt) => {
+    const dx = (uPt - fu) * aspect, dy = vPt - fv;
+    return [dx * cT + dy * sT, -dx * sT + dy * cT];
+  };
+  const eyeL_loc = toFaceLocal(cfg.eye_L_uv[0], cfg.eye_L_uv[1]);
+  const eyeR_loc = toFaceLocal(cfg.eye_R_uv[0], cfg.eye_R_uv[1]);
+  const mouth_loc = toFaceLocal(mu, mv);
+  const exprScale = cfg.face_ry / 0.056;
+
+  return {
+    cfg, aspect, axN, ayN, azN, neckFK,
+    fu, fv, mu, mv, mLipTop, jawDropScale, cT, sT,
+    pxN, pyN, cr, sr,
+    pLx, pLy, pRx, pRy,
+    eStudLx, eStudLy, eStudRx, eStudRy, earringX,
+    angMidL, angTipL, angMidR, angTipR, hy,
+    blink, mouth, mouthForm,
+    scoldSquint, surpriseWide, smirkBrow, coolGlance, poutAnnoy, idleBrowLift,
+    eyeL_loc, eyeR_loc, mouth_loc, exprScale,
+    isMouthPatch, isEyePart, skipEyeExpr,
+    explodeX, explodeY
+  };
+}
+
+function computePurpleHeadVertex(u, v, ctx) {
+  const {
+    cfg, aspect, axN, ayN, neckFK,
+    fu, fv, mu, mv, mLipTop, jawDropScale, cT, sT,
+    pxN, pyN, cr, sr,
+    pLx, pLy, pRx, pRy,
+    eStudLx, eStudLy, eStudRx, eStudRy, earringX,
+    angMidL, angTipL, angMidR, angTipR, hy,
+    mouth, mouthForm,
+    scoldSquint, surpriseWide, smirkBrow, coolGlance, poutAnnoy, idleBrowLift,
+    eyeL_loc, eyeR_loc, mouth_loc, exprScale,
+    isMouthPatch, isEyePart, skipEyeExpr,
+    explodeX, explodeY
+  } = ctx;
+
+  let x = (u - 0.5) * aspect;
+  let y = v - 0.5;
+
+  // Upright face-local coordinates (lx = across face, ly = top-to-chin)
+  const dxF = (u - fu) * aspect;
+  const dyF = v - fv;
+  const lx = dxF * cT + dyF * sT;
+  const ly = -dxF * sT + dyF * cT;
+
+  // Upright mouth-local coordinates
+  const mdx = (u - mu) * aspect;
+  const mdy = v - mv;
+  const mlx = mdx * cT + mdy * sT;
+  const mly = -mdx * sT + mdy * cT;
+
+  // Strict anatomical face + jaw shield
+  const faceR = Math.hypot(lx / cfg.face_rx, ly / cfg.face_ry);
+  const inFace = 1.0 - smoothstep(0.86, 1.15, faceR);
+  const outsideFace = 1.0 - inFace;
+
+  // 0. Zero-Overlap Outer-Rim-Locked Anatomical Mouth & Lower-Jaw Hinge System!
+  const jawHoriz = Math.exp(-0.5 * Math.pow(mlx / (cfg.face_rx * 0.88), 2));
+  const jawVert = smoothstep(0.003, 0.011, mly) * smoothstep(0.044, 0.024, mly);
+  const jawW = jawHoriz * jawVert;
+  let headDMly = mouth * jawDropScale * jawW;
+
+  const closedAmt = 1.0 - smoothstep(0.0, 0.14, mouth);
+  const upperPressW = Math.exp(-0.5 * (Math.pow(mlx / 0.014, 2) + Math.pow((mly + 0.0025) / 0.0030, 2)));
+  const lowerPressW = Math.exp(-0.5 * (Math.pow(mlx / 0.014, 2) + Math.pow((mly - 0.0032) / 0.0035, 2)));
+  headDMly += closedAmt * (0.0007 * upperPressW - 0.0009 * lowerPressW);
+
+  const cheekW = Math.exp(-0.5 * (Math.pow(mlx / (cfg.face_rx * 0.72), 2) + Math.pow((mly - 0.003) / 0.016, 2)));
+  const headDMlx = mlx * (mouthForm * 0.065 * mouth * cheekW - mouth * 0.022 * jawW);
+
+  if (isMouthPatch) {
+    const rimRx = cfg.mouth_rim_rx || 0.028;
+    const rimRy = cfg.mouth_rim_ry || 0.018;
+    const rRim = Math.hypot(mlx / rimRx, mly / rimRy);
+    const innerW = 1.0 - smoothstep(0.72, 1.02, rRim);
+
+    const openScaleY = 0.56 + mouth * 0.58;
+    const widthScaleX = 1.0 + mouthForm * 0.14 * Math.min(1.0, mouth * 1.35);
+    const lipDMlx = mlx * (widthScaleX - 1.0);
+    let lipDMly;
+    if (mly >= mLipTop) {
+      lipDMly = (mLipTop + (mly - mLipTop) * openScaleY) - mly;
+    } else {
+      lipDMly = (mLipTop + (mly - mLipTop) * (0.97 + mouth * 0.05) - mouth * 0.0005) - mly;
+    }
+
+    const dMlx = headDMlx * (1.0 - innerW) + lipDMlx * innerW;
+    const dMly = headDMly * (1.0 - innerW) + lipDMly * innerW;
+    x += dMlx * cT - dMly * sT;
+    y += dMlx * sT + dMly * cT;
+  } else {
+    x += headDMlx * cT - headDMly * sT;
+    y += headDMlx * sT + headDMly * cT;
+  }
+
+  // 1. Five Zero-Ghosting Pure-Mesh Facial Expressions + Idle Brow Lift (skipped for rigid iris/gloss!)
+  if (!isMouthPatch && !skipEyeExpr) {
+    let eDly = 0;
+    const eLx = eyeL_loc[0], eLy = eyeL_loc[1];
+    const eRx = eyeR_loc[0], eRy = eyeR_loc[1];
+    const s = exprScale;
+    const g2 = (dx, dy, sx, sy) => Math.exp(-0.5 * ((dx / sx) ** 2 + (dy / sy) ** 2));
+
+    if (Math.abs(idleBrowLift) > 0.001) {
+      const lB = g2(lx - eLx, ly - (eLy - 0.019 * s), 0.022 * s, 0.0075 * s);
+      const rB = g2(lx - eRx, ly - (eRy - 0.019 * s), 0.022 * s, 0.0075 * s);
+      eDly -= idleBrowLift * (0.0022 * lB + 0.0011 * rB) * s;
+    }
+    if (scoldSquint > 0.001) {
+      const lUp = g2(lx - eLx, ly - (eLy - 0.005 * s), 0.022 * s, 0.0068 * s);
+      const rUp = g2(lx - eRx, ly - (eRy - 0.005 * s), 0.022 * s, 0.0068 * s);
+      const lLo = g2(lx - eLx, ly - (eLy + 0.006 * s), 0.020 * s, 0.0055 * s);
+      const rLo = g2(lx - eRx, ly - (eRy + 0.006 * s), 0.020 * s, 0.0055 * s);
+      const lBi = g2(lx - (eLx + 0.009 * s), ly - (eLy - 0.018 * s), 0.016 * s, 0.007 * s);
+      const rBi = g2(lx - (eRx - 0.009 * s), ly - (eRy - 0.018 * s), 0.016 * s, 0.007 * s);
+      eDly += scoldSquint * (0.0013 * (lUp + rUp) - 0.0007 * (lLo + rLo) + 0.0020 * (lBi + rBi)) * s;
+    }
+    if (surpriseWide > 0.001) {
+      const lUp = g2(lx - eLx, ly - (eLy - 0.005 * s), 0.021 * s, 0.0062 * s);
+      const rUp = g2(lx - eRx, ly - (eRy - 0.005 * s), 0.021 * s, 0.0062 * s);
+      const lB  = g2(lx - eLx, ly - (eLy - 0.019 * s), 0.024 * s, 0.0075 * s);
+      const rB  = g2(lx - eRx, ly - (eRy - 0.019 * s), 0.024 * s, 0.0075 * s);
+      eDly -= surpriseWide * (0.0014 * (lUp + rUp) + 0.0028 * (lB + rB)) * s;
+    }
+    if (smirkBrow > 0.001) {
+      const lBo = g2(lx - (eLx - 0.008 * s), ly - (eLy - 0.019 * s), 0.022 * s, 0.0075 * s);
+      const rBi = g2(lx - (eRx - 0.006 * s), ly - (eRy - 0.018 * s), 0.020 * s, 0.0070 * s);
+      const lLo = g2(lx - eLx, ly - (eLy + 0.006 * s), 0.019 * s, 0.0055 * s);
+      const rLo = g2(lx - eRx, ly - (eRy + 0.006 * s), 0.019 * s, 0.0055 * s);
+      const lC  = g2(lx - (mouth_loc[0] - 0.014 * s), ly - mouth_loc[1], 0.013 * s, 0.006 * s);
+      const rC  = g2(lx - (mouth_loc[0] + 0.014 * s), ly - mouth_loc[1], 0.013 * s, 0.006 * s);
+      eDly += smirkBrow * (-0.0028 * lBo + 0.0014 * rBi - 0.0007 * (lLo + rLo) - 0.0014 * (lC + rC * 0.65)) * s;
+    }
+    if (coolGlance > 0.001) {
+      const lUp = g2(lx - eLx, ly - (eLy - 0.005 * s), 0.022 * s, 0.0065 * s);
+      const rUp = g2(lx - eRx, ly - (eRy - 0.005 * s), 0.022 * s, 0.0065 * s);
+      const lB  = g2(lx - eLx, ly - (eLy - 0.018 * s), 0.022 * s, 0.0070 * s);
+      const rB  = g2(lx - eRx, ly - (eRy - 0.018 * s), 0.022 * s, 0.0070 * s);
+      eDly += coolGlance * (0.0011 * (lUp + rUp) + 0.0014 * (lB + rB)) * s;
+    }
+    if (poutAnnoy > 0.001) {
+      const lBi = g2(lx - (eLx + 0.009 * s), ly - (eLy - 0.018 * s), 0.016 * s, 0.0070 * s);
+      const rBi = g2(lx - (eRx - 0.009 * s), ly - (eRy - 0.018 * s), 0.016 * s, 0.0070 * s);
+      const lBo = g2(lx - (eLx - 0.012 * s), ly - (eLy - 0.020 * s), 0.016 * s, 0.0070 * s);
+      const rBo = g2(lx - (eRx + 0.012 * s), ly - (eRy - 0.020 * s), 0.016 * s, 0.0070 * s);
+      const lLo = g2(lx - eLx, ly - (eLy + 0.006 * s), 0.018 * s, 0.0055 * s);
+      const rLo = g2(lx - eRx, ly - (eRy + 0.006 * s), 0.018 * s, 0.0055 * s);
+      eDly += poutAnnoy * (0.0022 * (lBi + rBi) - 0.0012 * (lBo + rBo) - 0.0007 * (lLo + rLo)) * s;
+    }
+    if (Math.abs(eDly) > 1e-6) {
+      x += -eDly * sT;
+      y += eDly * cT;
+    }
+  }
+
+  // 2. Proportion-Preserving Flat-Top 3D Head-Turn Parallax (locks brow-eye-nose-mouth spacing -> ZERO long-face / shear!)
+  const axS = Math.tanh(axN * 0.90);
+  const ayS = ayN < 0 ? (Math.tanh(ayN * 0.85) * 0.76) : (Math.tanh(ayN * 0.85) * 0.84);
+  const facePlaneW = 1.0 - smoothstep(0.68, 1.38, faceR);
+  const nosePeakW = Math.exp(-0.5 * (Math.pow(lx / (cfg.face_rx * 0.42), 2) + Math.pow((ly - 0.004) / (cfg.face_ry * 0.36), 2)));
+  // Keep 100% uniform across brows/eyes/nose/lips; taper gently ONLY below lower lip into chin tip!
+  const chinAnchor = smoothstep(cfg.face_ry * 1.04, cfg.face_ry * 0.58, ly);
+  const turnEnv = 1.0 - smoothstep(0.95, 1.45, faceR);
+
+  let pLxOff = axS * (0.0048 * facePlaneW + 0.0013 * nosePeakW) * (0.38 + 0.62 * chinAnchor);
+  let pLyOff = ayS * (0.0042 * facePlaneW) * (0.50 + 0.50 * chinAnchor);
+
+  // Subtle restrained cylindrical depth scale (keeps both eye orbits symmetrical & natural)
+  const farSide = Math.max(0, lx * axS) / (cfg.face_rx * 1.65);
+  const nearSide = Math.max(0, -lx * axS) / (cfg.face_rx * 1.65);
+  const depthScale = 1.0 - Math.min(0.024, farSide * 0.020) * turnEnv + Math.min(0.016, nearSide * 0.014) * turnEnv;
+  pLxOff += lx * (depthScale - 1.0);
+
+  if (Math.abs(pLxOff) > 1e-6 || Math.abs(pLyOff) > 1e-6) {
+    x += pLxOff * cT - pLyOff * sT;
+    y += pLxOff * sT + pLyOff * cT;
+  }
+
+  // 3. Length-Preserving Hair Arc-Pendulum + Independent Silver Tassel Earring Physics (head mesh only!)
+  if (!isMouthPatch && !isEyePart) {
+    if (outsideFace > 0.001) {
+      const midFall = smoothstep(-0.020, 0.045, ly);
+      const tipFall = smoothstep(0.015, 0.080, ly);
+      if (midFall > 0.001) {
+        const leftBand = smoothstep(-cfg.face_rx * 0.35, -cfg.face_rx * 1.02, lx) * outsideFace;
+        const rightBand = smoothstep(cfg.face_rx * 0.35, cfg.face_rx * 1.02, lx) * outsideFace;
+
+        if (leftBand > 0.001) {
+          const theta = leftBand * (angMidL * midFall * 0.55 + angTipL * tipFall * 0.45);
+          const cA = Math.cos(theta), sA = Math.sin(theta);
+          const dxH = x - pLx, dyH = y - pLy;
+          x = pLx + dxH * cA + dyH * sA;
+          y = pLy - dxH * sA + dyH * cA;
+          y += hy * 0.0032 * leftBand * tipFall;
+        }
+        if (rightBand > 0.001) {
+          const theta = rightBand * (angMidR * midFall * 0.55 + angTipR * tipFall * 0.45);
+          const cA = Math.cos(theta), sA = Math.sin(theta);
+          const dxH = x - pRx, dyH = y - pRy;
+          x = pRx + dxH * cA + dyH * sA;
+          y = pRy - dxH * sA + dyH * cA;
+          y += hy * 0.0032 * rightBand * tipFall;
+        }
+      }
+
+      // Independent low-damping silver tassel earring swing pivoted right at earlobes!
+      if (Math.abs(earringX) > 0.001) {
+        const earrings = [
+          [eStudLx, eStudLy, 1.0],
+          [eStudRx, eStudRy, 0.92]
+        ];
+        for (let ei = 0; ei < 2; ei++) {
+          const sx = earrings[ei][0], sy = earrings[ei][1], amp = earrings[ei][2];
+          const ex = x - sx, ey = y - sy;
+          // Local coordinates along hanging tassel (vertical gravity axis)
+          const horizW = Math.exp(-0.5 * Math.pow(ex / 0.016, 2));
+          const dropW = smoothstep(0.002, 0.018, ey) * smoothstep(0.072, 0.048, ey);
+          const ew = horizW * dropW * outsideFace;
+          if (ew > 0.01) {
+            const eth = Math.max(-0.18, Math.min(0.18, earringX * 0.145 * amp)) * ew;
+            const cE = Math.cos(eth), sE = Math.sin(eth);
+            x = sx + ex * cE + ey * sE;
+            y = sy - ex * sE + ey * cE;
+          }
+        }
+      }
+    }
+  }
+
+  // 4. 100% Rigid-body whole-head rotation around neck pivot + 1:1 Neck FK sync (ZERO chin slip!)
+  const dxR = x - pxN, dyR = y - pyN;
+  x = pxN + dxR * cr - dyR * sr;
+  y = pyN + dxR * sr + dyR * cr;
+
+  x += neckFK.x + explodeX;
+  y += neckFK.y + explodeY;
+  return [x, y];
+}
+
+function updatePurpleHeadMesh(mesh, cfg, opts, explodeX = 0, explodeY = 0) {
+  const ctx = preparePurpleHeadContext(cfg, opts, explodeX, explodeY);
   const uv = mesh.baseUV;
   const pos = mesh.posArr;
-  const eyes = [cfg.eye_L_uv, cfg.eye_R_uv];
-
   for (let i = 0; i < mesh.numVerts; i++) {
-    const u = uv[i * 2], v = uv[i * 2 + 1];
-    let x = (u - 0.5) * aspect;
-    let y = v - 0.5;
-
-    // Upright face-local coordinates (lx = across face, ly = top-to-chin)
-    const dxF = (u - fu) * aspect;
-    const dyF = v - fv;
-    const lx = dxF * cT + dyF * sT;
-    const ly = -dxF * sT + dyF * cT;
-
-    // Upright mouth-local coordinates (mlx = across mouth, mly = top-to-chin from mouth center)
-    const mdx = (u - mu) * aspect;
-    const mdy = v - mv;
-    const mlx = mdx * cT + mdy * sT;
-    const mly = -mdx * sT + mdy * cT;
-
-    // Strict anatomical face + jaw shield (outsideFace === 0.000 everywhere on cheeks/jaw/chin!)
-    const faceR = Math.hypot(lx / cfg.face_rx, ly / cfg.face_ry);
-    const inFace = 1.0 - smoothstep(0.86, 1.15, faceR);
-    const outsideFace = 1.0 - inFace;
-
-    // 0. Zero-Overlap Outer-Rim-Locked Anatomical Mouth & Lower-Jaw Hinge System!
-    // Compute shared lower-jaw + cheek deformation first (outer rim of mouth patch locks 1:1 to this
-    // so shrinking/rounding lips NEVER uncovers the original closed lower lip or smile corners underneath!)
-    const jawHoriz = Math.exp(-0.5 * Math.pow(mlx / (cfg.face_rx * 0.88), 2));
-    // Start jaw drop strictly below the closed lower lip so old lower lip never slides out from under the patch!
-    const jawVert = smoothstep(0.003, 0.011, mly) * smoothstep(0.044, 0.024, mly);
-    const jawW = jawHoriz * jawVert;
-    let headDMly = mouth * jawDropScale * jawW;
-
-    const closedAmt = 1.0 - smoothstep(0.0, 0.14, mouth);
-    const upperPressW = Math.exp(-0.5 * (Math.pow(mlx / 0.014, 2) + Math.pow((mly + 0.0025) / 0.0030, 2)));
-    const lowerPressW = Math.exp(-0.5 * (Math.pow(mlx / 0.014, 2) + Math.pow((mly - 0.0032) / 0.0035, 2)));
-    headDMly += closedAmt * (0.0007 * upperPressW - 0.0009 * lowerPressW);
-
-    const cheekW = Math.exp(-0.5 * (Math.pow(mlx / (cfg.face_rx * 0.72), 2) + Math.pow((mly - 0.003) / 0.016, 2)));
-    const headDMlx = mlx * (mouthForm * 0.065 * mouth * cheekW - mouth * 0.022 * jawW);
-
-    if (isMouthPatch) {
-      // Lips & oral cavity deform freely INSIDE the patch, while the opaque pure-skin outer collar (rRim >= 0.90)
-      // stays 100% locked to headMesh -> mathematically IMPOSSIBLE for original closed lips/corners to double-overlap!
-      const rimRx = cfg.mouth_rim_rx || 0.028;
-      const rimRy = cfg.mouth_rim_ry || 0.018;
-      const rRim = Math.hypot(mlx / rimRx, mly / rimRy);
-      // Keep 100% of upper/lower lips & under-lip contour inside innerW === 1.0 (rRim <= 0.72),
-      // tapering to 0 ONLY across the pure-skin outer collar (0.72..1.02) -> ZERO lip stretch smudge & ZERO overlap!
-      const innerW = 1.0 - smoothstep(0.72, 1.02, rRim);
-
-      const openScaleY = 0.56 + mouth * 0.58;
-      const widthScaleX = 1.0 + mouthForm * 0.14 * Math.min(1.0, mouth * 1.35);
-      const lipDMlx = mlx * (widthScaleX - 1.0);
-      let lipDMly;
-      if (mly >= mLipTop) {
-        lipDMly = (mLipTop + (mly - mLipTop) * openScaleY) - mly;
-      } else {
-        lipDMly = (mLipTop + (mly - mLipTop) * (0.97 + mouth * 0.05) - mouth * 0.0005) - mly;
-      }
-
-      const dMlx = headDMlx * (1.0 - innerW) + lipDMlx * innerW;
-      const dMly = headDMly * (1.0 - innerW) + lipDMly * innerW;
-      x += dMlx * cT - dMly * sT;
-      y += dMlx * sT + dMly * cT;
-    } else {
-      x += headDMlx * cT - headDMly * sT;
-      y += headDMlx * sT + headDMly * cT;
-    }
-
-    // 1. Subtle inner-feature-only 3D parallax (identical on head & mouth patch -> 0px slip!)
-    const innerW = Math.exp(-0.5 * (Math.pow(lx / (cfg.face_rx * 0.50), 2) + Math.pow((ly + 0.004) / (cfg.face_ry * 0.44), 2)))
-      * (1.0 - smoothstep(0.55, 0.88, faceR));
-    if (innerW > 0.001) {
-      const pLxOff = axN * 0.0044 * innerW;
-      const pLyOff = ayN * 0.0034 * innerW;
-      x += pLxOff * cT - pLyOff * sT;
-      y += pLxOff * sT + pLyOff * cT;
-    }
-
-    // 2. Head-local eye gaze & perpendicular upper-lid blink (head mesh only)
-    if (!isMouthPatch) {
-      for (let e = 0; e < 2; e++) {
-        const eu = eyes[e][0], ev = eyes[e][1];
-        const edx = (u - eu) * aspect, edy = v - ev;
-        const elx = edx * cT + edy * sT;
-        const ely = -edx * sT + edy * cT;
-        const eyeW = Math.exp(-0.5 * (Math.pow(elx / 0.014, 2) + Math.pow(ely / 0.0075, 2)));
-        if (eyeW > 0.001) {
-          let dlx = gazeX * 0.0018 * eyeW;
-          let dly = gazeY * 0.0011 * eyeW;
-          if (blink > 0.005) {
-            const lidBand = smoothstep(0.003, -0.009, ely) * Math.exp(-0.5 * (Math.pow(elx / 0.016, 2) + Math.pow((ely + 0.004) / 0.007, 2)));
-            const lowerLid = smoothstep(-0.002, 0.008, ely) * Math.exp(-0.5 * (Math.pow(elx / 0.014, 2) + Math.pow((ely - 0.004) / 0.0055, 2)));
-            dly += blink * (0.0058 * lidBand - 0.0012 * lowerLid);
-          }
-          x += dlx * cT - dly * sT;
-          y += dlx * sT + dly * cT;
-        }
-      }
-
-      // 3. Length-preserving bilateral circular-arc pendulum hair & silver earring physics (STRICTLY * outsideFace!)
-      if (outsideFace > 0.001) {
-        const midFall = smoothstep(-0.020, 0.045, ly);
-        const tipFall = smoothstep(0.015, 0.080, ly);
-        if (midFall > 0.001) {
-          const leftBand = smoothstep(-cfg.face_rx * 0.35, -cfg.face_rx * 1.02, lx) * outsideFace;
-          const rightBand = smoothstep(cfg.face_rx * 0.35, cfg.face_rx * 1.02, lx) * outsideFace;
-
-          if (leftBand > 0.001) {
-            const theta = leftBand * (angMidL * midFall * 0.55 + angTipL * tipFall * 0.45);
-            const cA = Math.cos(theta), sA = Math.sin(theta);
-            const dxH = x - pLx, dyH = y - pLy;
-            x = pLx + dxH * cA + dyH * sA;
-            y = pLy - dxH * sA + dyH * cA;
-            y += hy * 0.0032 * leftBand * tipFall;
-          }
-          if (rightBand > 0.001) {
-            const theta = rightBand * (angMidR * midFall * 0.55 + angTipR * tipFall * 0.45);
-            const cA = Math.cos(theta), sA = Math.sin(theta);
-            const dxH = x - pRx, dyH = y - pRy;
-            x = pRx + dxH * cA + dyH * sA;
-            y = pRy - dxH * sA + dyH * cA;
-            y += hy * 0.0032 * rightBand * tipFall;
-          }
-        }
-      }
-    }
-
-    // 4. 100% Rigid-body whole-head rotation around neck pivot + 1:1 Neck FK sync (ZERO chin slip!)
-    const dxR = x - pxN, dyR = y - pyN;
-    x = pxN + dxR * cr - dyR * sr;
-    y = pyN + dxR * sr + dyR * cr;
-
-    x += neckFK.x + explodeX;
-    y += neckFK.y + explodeY;
-
+    const [x, y] = computePurpleHeadVertex(uv[i * 2], uv[i * 2 + 1], ctx);
     pos[i * 2] = x;
     pos[i * 2 + 1] = y;
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+}
+
+// Tilted-coordinate sub-mesh updater for Purple Poses Head v2 Stencil Eyes & Blink!
+function updatePurpleSubHeadMesh(mesh, cfg, baseOpts, sub = {}) {
+  const opts = {
+    ...baseOpts,
+    isEyePart: true,
+    skipEyeExpr: !!sub.skipEyeExpr
+  };
+  const ctx = preparePurpleHeadContext(cfg, opts, (sub.explodeX || 0), (sub.explodeY || 0));
+  const aspect = cfg.aspect;
+  const tilt = cfg.head_tilt_rad || 0.0;
+  const cT = Math.cos(tilt), sT = Math.sin(tilt);
+  const cx = sub.centerU || cfg.face_uv[0];
+  const cy = sub.centerV || cfg.face_uv[1];
+  const scale = sub.scale || 1.0;
+  const shiftLocalX = sub.shiftLocalX || 0;
+  const shiftLocalY = sub.shiftLocalY || 0;
+  const blinkClose = sub.blinkClose || 0;
+  const apH = sub.apH || 0.010;
+  const closeLocalY = apH * 0.24;
+
+  const uv = mesh.baseUV;
+  const pos = mesh.posArr;
+  for (let i = 0; i < mesh.numVerts; i++) {
+    let u = uv[i * 2];
+    let v = uv[i * 2 + 1];
+
+    // Work cleanly in aspect-corrected tilted eye-local coordinates (elx along slit, ely across lid)
+    let dx = (u - cx) * aspect;
+    let dy = v - cy;
+    let elx = dx * cT + dy * sT;
+    let ely = -dx * sT + dy * cT;
+
+    if (scale !== 1.0) {
+      elx *= scale;
+      ely *= scale;
+    }
+    elx += shiftLocalX;
+    ely += shiftLocalY;
+
+    if (blinkClose > 0.001) {
+      if (sub.isLash) {
+        // Upper lash sweeps down cleanly keeping full stroke thickness (smooth wide transition prevents edge kink)
+        const upperLashMask = smoothstep(closeLocalY + apH * 0.14, closeLocalY - apH * 0.22, ely);
+        ely += (closeLocalY - (-apH * 0.30)) * blinkClose * 0.80 * upperLashMask;
+      } else {
+        // Sclera narrows cleanly from top toward lower lid -> Stencil smoothly clips iris & gloss!
+        const upperWeight = smoothstep(closeLocalY + apH * 0.14, closeLocalY - apH * 0.65, ely);
+        ely = ely + (closeLocalY - ely) * blinkClose * (0.20 + 0.80 * upperWeight);
+      }
+    }
+
+    // Rotate back to UV space
+    u = cx + (elx * cT - ely * sT) / aspect;
+    v = cy + (elx * sT + ely * cT);
+
+    const [x, y] = computePurpleHeadVertex(u, v, ctx);
+    pos[i * 2] = x;
+    pos[i * 2 + 1] = y;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+}
+
+// Shared WebGL2 Hardware Stencil 4-Layer Eyes + Zero-Ghosting Blink Renderer for all 3 Purple Poses!
+function drawPurpleEyesAndBlink(poseId, cfg, headOpts, w, h, offsetX, offsetY, baseScale, ex) {
+  const em = purpleEyeMeshes[poseId];
+  const eInfo = cfg.eyes_v2;
+  if (!em || !eInfo) return;
+
+  const openEyeOpacity = 1.0 - smoothstep(0.46, 0.72, state.blink);
+  const eyelidClose = smoothstep(0.0, 0.68, state.blink);
+  const eyeEx = ex * 0.24;
+
+  if (openEyeOpacity > 0.01 || ex > 0.02) {
+    const eyeAlpha = Math.max(openEyeOpacity, ex);
+    const gX = state.gazeX;
+    const gY = state.gazeY;
+    const irisScale = 1.0 + state.pupilPulse;
+    const jX = state.eyeJellyX * state.physicsScale * 0.0018;
+    const jY = state.eyeJellyY * state.physicsScale * 0.0008;
+
+    const sides = [
+      {
+        ref: 1, key: "L", info: eInfo.L,
+        scleraMesh: em.eyeLSclera, scleraTex: textures[`${poseId}_eye_L_sclera`],
+        irisMesh: em.eyeLIris, irisTex: textures[`${poseId}_eye_L_iris`],
+        glossMesh: em.eyeLGloss, glossTex: textures[`${poseId}_eye_L_gloss`],
+        lashMesh: em.eyeLLash, lashTex: textures[`${poseId}_eye_L_lash`]
+      },
+      {
+        ref: 2, key: "R", info: eInfo.R,
+        scleraMesh: em.eyeRSclera, scleraTex: textures[`${poseId}_eye_R_sclera`],
+        irisMesh: em.eyeRIris, irisTex: textures[`${poseId}_eye_R_iris`],
+        glossMesh: em.eyeRGloss, glossTex: textures[`${poseId}_eye_R_gloss`],
+        lashMesh: em.eyeRLash, lashTex: textures[`${poseId}_eye_R_lash`]
+      }
+    ];
+
+    for (const ec of sides) {
+      const apW = ec.info.aperture_uv[0] * cfg.aspect;
+      const apH = ec.info.aperture_uv[1];
+      // Restrained poised binocular gaze with asymmetric vertical clamp (tight upward limit prevents eye-roll!)
+      const gazeLocalX = gX * apW * 0.24;
+      const gazeLocalY = gY < 0 ? (gY * apH * 0.12) : (gY * apH * 0.24);
+
+      // 1) Sclera writes hardware Stencil mask matching exact tilted almond aperture
+      updatePurpleSubHeadMesh(ec.scleraMesh, cfg, headOpts, {
+        explodeX: eyeEx, centerU: ec.info.center_uv[0], centerV: ec.info.center_uv[1],
+        blinkClose: eyelidClose, apH
+      });
+      gl.enable(gl.STENCIL_TEST);
+      gl.stencilMask(0xff);
+      gl.stencilFunc(gl.ALWAYS, ec.ref, 0xff);
+      gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+      drawTexturedMesh(ec.scleraMesh, ec.scleraTex, eyeAlpha, w, h, offsetX, offsetY, baseScale, 0, 0, 0.14, 0);
+
+      // 2) Iris + Eye Jelly Gloss strictly clipped inside Sclera Stencil!
+      gl.stencilMask(0x00);
+      gl.stencilFunc(gl.EQUAL, ec.ref, 0xff);
+      gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+
+      updatePurpleSubHeadMesh(ec.irisMesh, cfg, headOpts, {
+        explodeX: eyeEx, skipEyeExpr: true,
+        centerU: ec.info.center_uv[0], centerV: ec.info.center_uv[1],
+        shiftLocalX: gazeLocalX, shiftLocalY: gazeLocalY, scale: irisScale, apH
+      });
+      drawTexturedMesh(ec.irisMesh, ec.irisTex, eyeAlpha, w, h, offsetX, offsetY, baseScale);
+
+      updatePurpleSubHeadMesh(ec.glossMesh, cfg, headOpts, {
+        explodeX: eyeEx, skipEyeExpr: true,
+        centerU: ec.info.center_uv[0], centerV: ec.info.center_uv[1],
+        shiftLocalX: gazeLocalX + jX, shiftLocalY: gazeLocalY + jY, scale: irisScale, apH
+      });
+      drawTexturedMesh(ec.glossMesh, ec.glossTex, eyeAlpha, w, h, offsetX, offsetY, baseScale);
+
+      gl.disable(gl.STENCIL_TEST);
+      gl.stencilMask(0xff);
+
+      // 3) Crisp Upper/Lower Lashes & Crease ON TOP
+      updatePurpleSubHeadMesh(ec.lashMesh, cfg, headOpts, {
+        explodeX: eyeEx, isLash: true,
+        centerU: ec.info.center_uv[0], centerV: ec.info.center_uv[1],
+        blinkClose: eyelidClose, apH
+      });
+      drawTexturedMesh(ec.lashMesh, ec.lashTex, eyeAlpha, w, h, offsetX, offsetY, baseScale);
+    }
+  }
+
+  // 4) Zero-ghosting tight closed-eye blink patch (crossfades cleanly right after upper lid sweeps down!)
+  const closedOpacity = smoothstep(0.48, 0.76, state.blink);
+  if (closedOpacity > 0.01 || ex > 0.02) {
+    updatePurpleSubHeadMesh(em.blink, cfg, headOpts, { explodeX: ex * 0.30, skipEyeExpr: false });
+    drawTexturedMesh(em.blink, textures[`${poseId}_blink`], Math.max(closedOpacity, ex), w, h, offsetX, offsetY, baseScale);
+  }
 }
 
 function evalPurpleHeadOpts(brExtra = 0, extra = {}) {
@@ -1605,10 +1903,17 @@ function evalPurpleHeadOpts(brExtra = 0, extra = {}) {
     hx: state.hairX * state.physicsScale,
     hTipX: state.hairTipX * state.physicsScale,
     hy: state.hairY * state.physicsScale,
+    earringX: state.earringX * state.physicsScale,
     breezeL: (Math.sin(ph * 1.15) * 0.65 + Math.sin(ph * 2.1 + 0.7) * 0.35) * breezeAmp,
     breezeR: (Math.sin(ph * 1.15 + 1.15) * 0.65 + Math.sin(ph * 2.1 + 1.9) * 0.35) * breezeAmp,
     blink: state.blink, mouth: state.mouth, mouthForm: state.mouthForm,
     gazeX: state.gazeX, gazeY: state.gazeY,
+    scoldSquint: state.scoldSquint,
+    surpriseWide: state.surpriseWide,
+    smirkBrow: state.smirkBrow,
+    coolGlance: state.coolGlance,
+    poutAnnoy: state.poutAnnoy,
+    idleBrowLift: state.idleBrowLift,
     ...extra
   };
 }
@@ -1714,11 +2019,12 @@ function updatePurpleSofaMeshes(explodeX = 0) {
   gl.bindBuffer(gl.ARRAY_BUFFER, purpleSofaFeetMesh.posBuf);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, fpos);
 
-  // Layer 3: Independent Head + Purple Hair + Silver Earrings + Dedicated Speaking Mouth Patch!
+  // Layer 3: Independent Eyeless Head + Purple Hair + Silver Earrings + Dedicated Speaking Mouth Patch!
   updatePurpleHeadMesh(purpleSofaHeadMesh, cfg, headOpts, explodeX * 0.14, 0);
   if (explodeX > 0.02 || state.mouth > 0.03) {
     updatePurpleHeadMesh(purpleSofaMouthMesh, cfg, { ...headOpts, isMouthPatch: true }, explodeX * 0.36, explodeX * 0.05);
   }
+  return headOpts;
 }
 
 // Pose 4 (#08 Purple Gown · Kneeling Exaggerated S-Curve, 9:16, Barefoot!)
@@ -1792,11 +2098,12 @@ function updatePurpleKneelMesh(explodeX = 0) {
   gl.bindBuffer(gl.ARRAY_BUFFER, purpleKneelMesh.posBuf);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
 
-  // Layer 2: Independent Head + Purple Hair + Silver Earrings + Dedicated Speaking Mouth Patch!
+  // Layer 2: Independent Eyeless Head + Purple Hair + Silver Earrings + Dedicated Speaking Mouth Patch!
   updatePurpleHeadMesh(purpleKneelHeadMesh, cfg, headOpts, explodeX * 0.16, 0);
   if (explodeX > 0.02 || state.mouth > 0.03) {
     updatePurpleHeadMesh(purpleKneelMouthMesh, cfg, { ...headOpts, isMouthPatch: true }, explodeX * 0.38, explodeX * 0.05);
   }
+  return headOpts;
 }
 
 // Pose 5 (#08 Purple Gown · Seated on Floor Leaning Back Diagonal, 9:16, Silver-Black Stilettos!)
@@ -1927,6 +2234,7 @@ function updatePurpleFloorMesh(explodeX = 0) {
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, purpleFloorHandMesh.posBuf);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, hpos);
+  return headOpts;
 }
 
 // Shared head vertex transform with REAL anatomical jaw + cheek + lip + 5 distinct mesh expressions!
@@ -2042,35 +2350,34 @@ function computeHeadVertex(u, v, opts) {
   let x = (uu - 0.5) * ASPECT;
   let y = vv - 0.5;
 
-  // 1. True In-Place 3D Spherical Head Turn (skull pivots right over neck spine — ZERO sideways translation!)
-  // Eyes/nose/lips sweep across the spherical face while chin tip (v~0.198) stays planted squarely over neck!
-  const faceCoreW = gaussian(u - faceU, v - faceV, 0.058, 0.042);
+  // 1. Proportion-Preserving Flat-Top 3D Spherical Head Turn (locks brow-eye-nose-mouth spacing -> ZERO long-face / huge-forehead!)
+  const axS = Math.tanh(ax * 0.90);
+  const ayBase = ay < 0 ? (Math.tanh(ay * 0.85) * 0.78) : (Math.tanh(ay * 0.85) * 0.86);
+  const ayHead = (opts.isSitting && ayBase < 0) ? ayBase * 0.78 : ayBase;
+  const fDist = Math.hypot((u - faceU) / 0.072, (v - 0.156) / 0.048);
+  // Flat 1.0 plateau across entire brow-eye-nose-lip triangle -> zero midface stretch or forehead bloat!
+  const facePlaneW = 1.0 - smoothstep(0.62, 1.38, fDist);
   const nosePeakW = gaussian(u - faceU, v - 0.158, 0.028, 0.022);
-  const chinAnchor = smoothstep(0.206, 0.172, v); // 0.0 at chin/jaw hinge -> 1.0 on mid-face/eyes!
+  // Keep uniform down through lips (v=0.178), tapering gently ONLY into chin tip (v=0.198..0.208)!
+  const chinAnchor = smoothstep(0.208, 0.184, v);
   const outerHairParallax = gaussian(u - faceU, v - 0.140, 0.145, 0.095) * smoothstep(0.215, 0.145, v);
 
-  // Mid-face & nose lead in turn direction; chin/jaw stays rooted on neck axis (no horizontal sliding!)
-  x += ax * (0.0088 * faceCoreW + 0.0030 * nosePeakW) * (0.22 + 0.78 * chinAnchor);
-  // Subtle backward-edge perspective counter-depth on far ear/back-hair edge gives unmistakable 3D rotation vs 2D slide!
-  const ayJawDamp = (opts.isSitting && ay < 0) ? (1.0 - smoothstep(0.155, 0.195, v) * 0.55) : 1.0;
-  const ayHead = (opts.isSitting && ay < 0) ? ay * 0.72 : ay;
-  y += ayHead * (0.0102 * faceCoreW * ayJawDamp + 0.0018 * outerHairParallax * ayJawDamp);
+  x += axS * (0.0052 * facePlaneW + 0.0014 * nosePeakW) * (0.35 + 0.65 * chinAnchor);
+  const ayJawDamp = (opts.isSitting && ayHead < 0) ? (1.0 - smoothstep(0.182, 0.205, v) * 0.45) : 1.0;
+  y += ayHead * (0.0046 * facePlaneW * ayJawDamp + 0.0014 * outerHairParallax * ayJawDamp);
 
-  // 3D cylindrical foreshortening: near cheek/hair slightly fuller (+5%), far side gently wraps around (-6.5%)
+  // Subtle restrained cylindrical foreshortening (no eye-orbit squash or diagonal shear!)
   const relU = u - faceU;
-  const farSideFactor = Math.max(0, relU * ax) / 0.11;
-  const nearSideFactor = Math.max(0, -relU * ax) / 0.11;
-  const depthScaleX = 1.0 - Math.min(0.068, farSideFactor * 0.058) + Math.min(0.048, nearSideFactor * 0.040);
+  const farSideFactor = Math.max(0, relU * axS) / 0.11;
+  const nearSideFactor = Math.max(0, -relU * axS) / 0.11;
+  const depthScaleX = 1.0 - Math.min(0.026, farSideFactor * 0.022) + Math.min(0.018, nearSideFactor * 0.015);
   x *= depthScaleX;
-
-  // Gentle 3D pitch arc on crown & cheek sides when turning diagonally
-  y += relU * ASPECT * ax * ay * 0.026;
 
   // Subtle 3D forward depth parallax for independent silver half-rim glasses (floats cleanly ahead of cheeks & nose!)
   if (opts.isGlasses) {
     const bridgeW = gaussian(u - faceU, v - 0.148, 0.085, 0.032);
-    x += ax * 0.0036 * (0.45 + 0.55 * bridgeW);
-    y += ayHead * 0.0020 * (0.45 + 0.55 * bridgeW);
+    x += axS * 0.0024 * (0.45 + 0.55 * bridgeW);
+    y += ayHead * 0.0014 * (0.45 + 0.55 * bridgeW);
   }
 
   // 2. Bilateral length-preserving arc-pendulum hair physics (independent left/right curls + 2-stage S-wave!)
@@ -2271,7 +2578,8 @@ function updateMouthMesh(explodeX = 0, explodeY = 0) {
 
 function drawTexturedMesh(
   mesh, texture, opacity, w, h, offsetX, offsetY, scale,
-  blushAmt = 0, trimCollar = 0, alphaCutoff = 0, glassesGlint = 0
+  blushAmt = 0, trimCollar = 0, alphaCutoff = 0, glassesGlint = 0,
+  cheekL = [0.452, 0.165], cheekR = [0.548, 0.165], cheekRad = [0.026, 0.015]
 ) {
   if (!texture || opacity <= 0.001) return;
   gl.useProgram(texProg);
@@ -2280,6 +2588,9 @@ function drawTexturedMesh(
   gl.uniform1f(gl.getUniformLocation(texProg, "u_scale"), scale);
   gl.uniform1f(gl.getUniformLocation(texProg, "u_opacity"), opacity);
   gl.uniform1f(gl.getUniformLocation(texProg, "u_blush"), blushAmt);
+  gl.uniform2f(gl.getUniformLocation(texProg, "u_cheekL"), cheekL[0], cheekL[1]);
+  gl.uniform2f(gl.getUniformLocation(texProg, "u_cheekR"), cheekR[0], cheekR[1]);
+  gl.uniform2f(gl.getUniformLocation(texProg, "u_cheekRad"), cheekRad[0], cheekRad[1]);
   gl.uniform1f(gl.getUniformLocation(texProg, "u_trimCollar"), trimCollar);
   gl.uniform1f(gl.getUniformLocation(texProg, "u_alphaCutoff"), alphaCutoff);
   gl.uniform1f(gl.getUniformLocation(texProg, "u_glassesGlint"), glassesGlint);
@@ -3027,6 +3338,11 @@ function updateExplodeTagPositions(w, h, dpr, offsetX, offsetY, scale, ex) {
   setTag("tagHead", toScreen(-0.02 * ex, -0.45));
   setTag("tagBlink", toScreen(0.26 * ex, -0.45));
   setTag("tagMouth", toScreen(0.46 * ex, -0.20));
+  const purple = isPurplePose();
+  document.getElementById("tagBody").textContent = purple ? "1. 紫裙补全躯干层" : "1. 补全躯干层";
+  document.getElementById("tagHead").textContent = purple ? "2. 无眼紫发耳环头" : "2. 头部+发丝层";
+  document.getElementById("tagBlink").textContent = purple ? "3. 果冻眼+闭眼层" : "3. 闭眼贴片层";
+  document.getElementById("tagMouth").textContent = purple ? "4. 外圈锁死口型层" : "4. 张口贴片层";
 }
 
 // Physiological 4.2s breathing curve (32% inhale -> 10% hold -> 46% exhale -> 12% calm pause, adapted from Live2D Forge)
@@ -3451,6 +3767,16 @@ function frame() {
   state.hairTipVX += ((state.hairX - state.hairTipX) * kTip - state.hairTipVX * dTip) * dt;
   state.hairTipX += state.hairTipVX * dt;
 
+  // Dedicated low-damping pendulum spring for Purple Gown long silver tassel earrings!
+  const kEar = 68.0, dEar = 4.6;
+  const earTarget = Math.max(-1.4, Math.min(1.4,
+    (state.angleZ / 20.0) * 0.92
+    - Math.max(-1.2, Math.min(1.2, velX * 0.015 - velZ * 0.022))
+    + (state.autoIdle && !prefersReduced ? Math.sin(state.hairBreezePhase * 1.45 + 0.6) * 0.14 : 0)
+  ));
+  state.earringVX += ((earTarget - state.earringX) * kEar - state.earringVX * dEar) * dt;
+  state.earringX += state.earringVX * dt;
+
   if (state.autoIdle && !prefersReduced) {
     state.hairBreezePhase += dt;
     state.danglePhase += dt;
@@ -3488,7 +3814,7 @@ function frame() {
     const wireColor = isDark ? [0.78, 0.68, 0.77, 0.45] : [0.51, 0.36, 0.58, 0.42];
 
     if (isPurplePose()) {
-      // Dedicated WebGL2 render pipeline for #08 Deep Purple Gown poses (NO OL glasses/head overlay!)
+      // Dedicated WebGL2 + Stencil render pipeline for #08 Deep Purple Gown poses (Head v2 eyes + blush + 5 exprs + earrings!)
       if (ex < 0.05) {
         const shCol = isDark ? [0.06, 0.02, 0.04, 0.54] : [0.24, 0.17, 0.21, 0.20];
         if (state.pose === "purple_sofa") {
@@ -3498,14 +3824,20 @@ function frame() {
         } else if (state.pose === "purple_floor") {
           drawFloorShadow(-0.20, 0.105, 0.06, 0.014, [shCol[0], shCol[1], shCol[2], shCol[3] * 0.70], w, h, offsetX, offsetY, baseScale);
           drawFloorShadow(-0.02, 0.245, 0.22, 0.034, shCol, w, h, offsetX, offsetY, baseScale);
+          drawFloorShadow(0.215, 0.252, 0.062, 0.014, [shCol[0], shCol[1], shCol[2], shCol[3] * 0.72], w, h, offsetX, offsetY, baseScale);
         }
       }
 
       if (state.pose === "purple_sofa") {
-        updatePurpleSofaMeshes(ex);
+        const cfg = PURPLE_POSES.purple_sofa;
+        const headOpts = updatePurpleSofaMeshes(ex);
         drawTexturedMesh(purpleSofaBodyMesh, textures.purpleSofaBody, 1.0, w, h, offsetX, offsetY, baseScale);
         drawTexturedMesh(purpleSofaFeetMesh, textures.purpleSofaFeet, 1.0, w, h, offsetX, offsetY, baseScale);
-        drawTexturedMesh(purpleSofaHeadMesh, textures.purpleSofaHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        const pBlush = state.blush * 0.72;
+        const cL = [cfg.cheek_L_uv[0] - 0.008, cfg.cheek_L_uv[1] - 0.005];
+        const cR = [cfg.cheek_R_uv[0] + 0.010, cfg.cheek_R_uv[1] - 0.006];
+        drawTexturedMesh(purpleSofaHeadMesh, textures.purpleSofaHead, 1.0, w, h, offsetX, offsetY, baseScale, pBlush, 0, 0, 0, cL, cR, [0.017, 0.013]);
+        drawPurpleEyesAndBlink("purple_sofa", cfg, headOpts, w, h, offsetX, offsetY, baseScale, ex);
         if (ex > 0.02 || state.mouth > 0.03) {
           const mAlpha = ex > 0.02 ? Math.max(smoothstep(0.03, 0.22, state.mouth), ex) : smoothstep(0.03, 0.22, state.mouth);
           drawTexturedMesh(purpleSofaMouthMesh, textures.purpleSofaMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
@@ -3516,9 +3848,14 @@ function frame() {
           drawWireframe(purpleSofaHeadMesh, wireColor, w, h, offsetX, offsetY, baseScale);
         }
       } else if (state.pose === "purple_kneel") {
-        updatePurpleKneelMesh(ex);
+        const cfg = PURPLE_POSES.purple_kneel;
+        const headOpts = updatePurpleKneelMesh(ex);
         drawTexturedMesh(purpleKneelMesh, textures.purpleKneel, 1.0, w, h, offsetX, offsetY, baseScale);
-        drawTexturedMesh(purpleKneelHeadMesh, textures.purpleKneelHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        const pBlush = state.blush * 0.72;
+        const cL = [cfg.cheek_L_uv[0] - 0.010, cfg.cheek_L_uv[1] - 0.006];
+        const cR = [cfg.cheek_R_uv[0] + 0.012, cfg.cheek_R_uv[1] - 0.006];
+        drawTexturedMesh(purpleKneelHeadMesh, textures.purpleKneelHead, 1.0, w, h, offsetX, offsetY, baseScale, pBlush, 0, 0, 0, cL, cR, [0.023, 0.013]);
+        drawPurpleEyesAndBlink("purple_kneel", cfg, headOpts, w, h, offsetX, offsetY, baseScale, ex);
         if (ex > 0.02 || state.mouth > 0.03) {
           const mAlpha = ex > 0.02 ? Math.max(smoothstep(0.03, 0.22, state.mouth), ex) : smoothstep(0.03, 0.22, state.mouth);
           drawTexturedMesh(purpleKneelMouthMesh, textures.purpleKneelMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
@@ -3528,10 +3865,15 @@ function frame() {
           drawWireframe(purpleKneelHeadMesh, wireColor, w, h, offsetX, offsetY, baseScale);
         }
       } else if (state.pose === "purple_floor") {
-        updatePurpleFloorMesh(ex);
+        const cfg = PURPLE_POSES.purple_floor;
+        const headOpts = updatePurpleFloorMesh(ex);
         drawTexturedMesh(purpleFloorMesh, textures.purpleFloor, 1.0, w, h, offsetX, offsetY, baseScale);
         drawTexturedMesh(purpleFloorLegMesh, textures.purpleFloorLegFg, 1.0, w, h, offsetX, offsetY, baseScale);
-        drawTexturedMesh(purpleFloorHeadMesh, textures.purpleFloorHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        const pBlush = state.blush * 0.72;
+        const cL = [cfg.cheek_L_uv[0] - 0.009, cfg.cheek_L_uv[1] - 0.006];
+        const cR = [cfg.cheek_R_uv[0] + 0.010, cfg.cheek_R_uv[1] - 0.005];
+        drawTexturedMesh(purpleFloorHeadMesh, textures.purpleFloorHead, 1.0, w, h, offsetX, offsetY, baseScale, pBlush, 0, 0, 0, cL, cR, [0.021, 0.012]);
+        drawPurpleEyesAndBlink("purple_floor", cfg, headOpts, w, h, offsetX, offsetY, baseScale, ex);
         if (ex > 0.02 || state.mouth > 0.03) {
           const mAlpha = ex > 0.02 ? Math.max(smoothstep(0.03, 0.22, state.mouth), ex) : smoothstep(0.03, 0.22, state.mouth);
           drawTexturedMesh(purpleFloorMouthMesh, textures.purpleFloorMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
@@ -3776,7 +4118,8 @@ Promise.all([
   loadTexture("purpleFloorHead", PART_ASSETS.purpleFloorHead),
   loadTexture("purpleFloorMouth", PART_ASSETS.purpleFloorMouth),
   loadTexture("purpleFloorHandFg", PART_ASSETS.purpleFloorHandFg),
-  loadTexture("purpleFloorLegFg", PART_ASSETS.purpleFloorLegFg)
+  loadTexture("purpleFloorLegFg", PART_ASSETS.purpleFloorLegFg),
+  ...Object.entries(PURPLE_EYE_ASSETS).map(([k, uri]) => loadTexture(k, uri))
 ]).then(() => {
   requestAnimationFrame(frame);
 });
@@ -3791,7 +4134,13 @@ def main():
     manifest_path = PARTS_DIR / "head_v2" / "head_manifest.json"
     manifest_json = json.dumps(json.loads(manifest_path.read_text(encoding="utf-8")), ensure_ascii=False)
     purple_manifest_path = PARTS_DIR / "purple_poses_manifest.json"
-    purple_manifest_json = json.dumps(json.loads(purple_manifest_path.read_text(encoding="utf-8")), ensure_ascii=False)
+    purple_manifest_obj = json.loads(purple_manifest_path.read_text(encoding="utf-8"))
+    purple_manifest_json = json.dumps(purple_manifest_obj, ensure_ascii=False)
+    purple_eye_assets = {}
+    for pid in ("purple_sofa", "purple_kneel", "purple_floor"):
+        for pk, pmeta in purple_manifest_obj[pid]["eyes_v2"]["parts"].items():
+            purple_eye_assets[f"{pid}_{pk}"] = to_data_uri(pmeta["file"])
+    purple_eye_assets_json = json.dumps(purple_eye_assets, ensure_ascii=False)
 
     html = HTML_TEMPLATE
     html = html.replace("__BODY_CROSSED_DATA_URI__", to_data_uri("body_arms_crossed.png"))
@@ -3824,6 +4173,7 @@ def main():
     html = html.replace("__PURPLE_FLOOR_LEG_FG_DATA_URI__", to_data_uri("purple_floor_leg_fg.png"))
     html = html.replace("__HEAD_V2_MANIFEST_JSON__", manifest_json)
     html = html.replace("__PURPLE_POSES_MANIFEST_JSON__", purple_manifest_json)
+    html = html.replace("__PURPLE_EYE_ASSETS_JSON__", purple_eye_assets_json)
     with open(OUT_HTML, "w", encoding="utf-8") as f:
         f.write(html)
     size_kb = OUT_HTML.stat().st_size / 1024

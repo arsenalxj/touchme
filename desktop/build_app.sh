@@ -62,6 +62,33 @@ REQUIRED_PARTS=(
   "purple_floor_mouth.png"
   "purple_floor_hand_fg.png"
   "purple_floor_leg_fg.png"
+  "purple_eyes/purple_sofa_eye_L_sclera.png"
+  "purple_eyes/purple_sofa_eye_L_iris.png"
+  "purple_eyes/purple_sofa_eye_L_gloss.png"
+  "purple_eyes/purple_sofa_eye_L_lash.png"
+  "purple_eyes/purple_sofa_eye_R_sclera.png"
+  "purple_eyes/purple_sofa_eye_R_iris.png"
+  "purple_eyes/purple_sofa_eye_R_gloss.png"
+  "purple_eyes/purple_sofa_eye_R_lash.png"
+  "purple_eyes/purple_sofa_blink.png"
+  "purple_eyes/purple_kneel_eye_L_sclera.png"
+  "purple_eyes/purple_kneel_eye_L_iris.png"
+  "purple_eyes/purple_kneel_eye_L_gloss.png"
+  "purple_eyes/purple_kneel_eye_L_lash.png"
+  "purple_eyes/purple_kneel_eye_R_sclera.png"
+  "purple_eyes/purple_kneel_eye_R_iris.png"
+  "purple_eyes/purple_kneel_eye_R_gloss.png"
+  "purple_eyes/purple_kneel_eye_R_lash.png"
+  "purple_eyes/purple_kneel_blink.png"
+  "purple_eyes/purple_floor_eye_L_sclera.png"
+  "purple_eyes/purple_floor_eye_L_iris.png"
+  "purple_eyes/purple_floor_eye_L_gloss.png"
+  "purple_eyes/purple_floor_eye_L_lash.png"
+  "purple_eyes/purple_floor_eye_R_sclera.png"
+  "purple_eyes/purple_floor_eye_R_iris.png"
+  "purple_eyes/purple_floor_eye_R_gloss.png"
+  "purple_eyes/purple_floor_eye_R_lash.png"
+  "purple_eyes/purple_floor_blink.png"
 )
 
 for part in "${REQUIRED_PARTS[@]}"; do
@@ -70,7 +97,9 @@ for part in "${REQUIRED_PARTS[@]}"; do
     echo "ERROR: Missing required part asset: ${src}" >&2
     exit 1
   fi
-  cp "${src}" "${PARTS_DST}/${part}"
+  dst="${PARTS_DST}/${part}"
+  mkdir -p "$(dirname "${dst}")"
+  cp "${src}" "${dst}"
 done
 
 cat > "${CONTENTS_DIR}/Info.plist" <<EOF
