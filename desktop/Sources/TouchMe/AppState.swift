@@ -4,12 +4,34 @@ import Foundation
 enum CharacterPose: String, CaseIterable {
     case crossed
     case sitting
+    case purpleSofa = "purple_sofa"
+    case purpleKneel = "purple_kneel"
+    case purpleFloor = "purple_floor"
 
     var title: String {
         switch self {
         case .crossed: return "抱胸站姿"
         case .sitting: return "高管坐姿"
+        case .purpleSofa: return "紫裙靠沙发"
+        case .purpleKneel: return "紫裙跪地"
+        case .purpleFloor: return "紫裙坐地"
         }
+    }
+
+    var headCenterRatio: (x: CGFloat, y: CGFloat) {
+        switch self {
+        case .crossed: return (0.50, 0.83)
+        case .sitting: return (0.677, 0.76)
+        case .purpleSofa: return (0.241, 0.67)
+        case .purpleKneel: return (0.514, 0.783)
+        case .purpleFloor: return (0.361, 0.783)
+        }
+    }
+
+    func nextPose() -> CharacterPose {
+        let all = CharacterPose.allCases
+        guard let idx = all.firstIndex(of: self) else { return .crossed }
+        return all[(idx + 1) % all.count]
     }
 }
 

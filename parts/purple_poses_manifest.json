@@ -1,0 +1,322 @@
+{
+  "purple_sofa": {
+    "width": 900,
+    "height": 1200,
+    "aspect": 0.75,
+    "head_uv_bounds": [
+      0.0789,
+      0.14,
+      0.3644,
+      0.3767
+    ],
+    "mouth_uv_bounds": [
+      0.2044,
+      0.2683,
+      0.2789,
+      0.3167
+    ],
+    "neck_uv": [
+      0.254,
+      0.318
+    ],
+    "head_uv": [
+      0.23,
+      0.255
+    ],
+    "face_uv": [
+      0.232,
+      0.262
+    ],
+    "face_rx": 0.048,
+    "face_ry": 0.056,
+    "head_tilt_rad": -0.326,
+    "chin_v": 0.312,
+    "neck_bot_v": 0.348,
+    "head_min_u": 0.065,
+    "head_max_u": 0.345,
+    "eye_L_uv": [
+      0.195,
+      0.254
+    ],
+    "eye_R_uv": [
+      0.258,
+      0.238
+    ],
+    "mouth_uv": [
+      0.2432,
+      0.29336
+    ],
+    "mouth_lip_top_dy": -0.00547,
+    "mouth_rim_rx": 0.0157,
+    "mouth_rim_ry": 0.01212,
+    "jaw_drop_scale": 0.0046,
+    "earring_L_uv": [
+      0.186,
+      0.314
+    ],
+    "earring_R_uv": [
+      0.292,
+      0.28
+    ],
+    "hair_L_pivot_uv": [
+      0.172,
+      0.24
+    ],
+    "hair_R_pivot_uv": [
+      0.286,
+      0.224
+    ],
+    "hair_L_uv": [
+      0.145,
+      0.285
+    ],
+    "hair_R_uv": [
+      0.312,
+      0.278
+    ],
+    "bust_uv": [
+      0.37,
+      0.415
+    ],
+    "hip_uv": [
+      0.525,
+      0.545
+    ],
+    "ankle_F_uv": [
+      0.76,
+      0.655
+    ],
+    "toe_F_uv": [
+      0.865,
+      0.71
+    ],
+    "ankle_B_uv": [
+      0.848,
+      0.638
+    ],
+    "toe_B_uv": [
+      0.945,
+      0.7
+    ],
+    "calf_pivot_uv": [
+      0.68,
+      0.52
+    ]
+  },
+  "purple_kneel": {
+    "width": 756,
+    "height": 1344,
+    "aspect": 0.5625,
+    "head_uv_bounds": [
+      0.3161,
+      0.0848,
+      0.7288,
+      0.3304
+    ],
+    "mouth_uv_bounds": [
+      0.4431,
+      0.2121,
+      0.541,
+      0.2597
+    ],
+    "neck_uv": [
+      0.498,
+      0.274
+    ],
+    "head_uv": [
+      0.515,
+      0.195
+    ],
+    "face_uv": [
+      0.502,
+      0.204
+    ],
+    "face_rx": 0.05,
+    "face_ry": 0.064,
+    "head_tilt_rad": 0.203,
+    "chin_v": 0.265,
+    "neck_bot_v": 0.302,
+    "head_min_u": 0.33,
+    "head_max_u": 0.635,
+    "eye_L_uv": [
+      0.465,
+      0.185
+    ],
+    "eye_R_uv": [
+      0.56,
+      0.196
+    ],
+    "mouth_uv": [
+      0.4909,
+      0.23691
+    ],
+    "mouth_lip_top_dy": -0.00687,
+    "mouth_rim_rx": 0.0159,
+    "mouth_rim_ry": 0.013,
+    "jaw_drop_scale": 0.0048,
+    "earring_L_uv": [
+      0.432,
+      0.246
+    ],
+    "earring_R_uv": [
+      0.582,
+      0.264
+    ],
+    "hair_L_pivot_uv": [
+      0.422,
+      0.178
+    ],
+    "hair_R_pivot_uv": [
+      0.596,
+      0.188
+    ],
+    "hair_L_uv": [
+      0.388,
+      0.235
+    ],
+    "hair_R_uv": [
+      0.628,
+      0.23
+    ],
+    "bust_uv": [
+      0.42,
+      0.42
+    ],
+    "waist_uv": [
+      0.46,
+      0.545
+    ],
+    "hip_uv": [
+      0.625,
+      0.64
+    ],
+    "arm_up_uv": [
+      0.78,
+      0.21
+    ],
+    "arm_collar_uv": [
+      0.335,
+      0.312
+    ],
+    "foot_uv": [
+      0.835,
+      0.845
+    ]
+  },
+  "purple_floor": {
+    "width": 756,
+    "height": 1344,
+    "aspect": 0.5625,
+    "head_uv_bounds": [
+      0.1653,
+      0.0975,
+      0.4947,
+      0.3088
+    ],
+    "mouth_uv_bounds": [
+      0.3095,
+      0.2173,
+      0.3981,
+      0.2597
+    ],
+    "hand_uv_bounds": [
+      0.415,
+      0.224,
+      0.56,
+      0.315
+    ],
+    "leg_fg_uv_bounds": [
+      0.3413,
+      0.5781,
+      0.9762,
+      0.9368
+    ],
+    "neck_uv": [
+      0.351,
+      0.268
+    ],
+    "head_uv": [
+      0.355,
+      0.195
+    ],
+    "face_uv": [
+      0.358,
+      0.21
+    ],
+    "face_rx": 0.045,
+    "face_ry": 0.056,
+    "head_tilt_rad": 0.24,
+    "chin_v": 0.26,
+    "neck_bot_v": 0.294,
+    "head_min_u": 0.19,
+    "head_max_u": 0.435,
+    "eye_L_uv": [
+      0.328,
+      0.194
+    ],
+    "eye_R_uv": [
+      0.408,
+      0.205
+    ],
+    "mouth_uv": [
+      0.35414,
+      0.23867
+    ],
+    "mouth_lip_top_dy": -0.00535,
+    "mouth_rim_rx": 0.01384,
+    "mouth_rim_ry": 0.01092,
+    "jaw_drop_scale": 0.0046,
+    "earring_L_uv": [
+      0.281,
+      0.238
+    ],
+    "earring_R_uv": [
+      0.412,
+      0.252
+    ],
+    "hair_L_pivot_uv": [
+      0.278,
+      0.185
+    ],
+    "hair_R_pivot_uv": [
+      0.425,
+      0.198
+    ],
+    "hair_L_uv": [
+      0.238,
+      0.228
+    ],
+    "hair_R_uv": [
+      0.438,
+      0.205
+    ],
+    "bust_uv": [
+      0.34,
+      0.375
+    ],
+    "hip_uv": [
+      0.54,
+      0.52
+    ],
+    "support_hand_uv": [
+      0.12,
+      0.595
+    ],
+    "arm_collar_uv": [
+      0.47,
+      0.25
+    ],
+    "knee_fg_uv": [
+      0.426,
+      0.631
+    ],
+    "ankle_fg_uv": [
+      0.823,
+      0.817
+    ],
+    "heel_fg_uv": [
+      0.884,
+      0.865
+    ]
+  }
+}

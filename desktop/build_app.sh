@@ -50,6 +50,18 @@ REQUIRED_PARTS=(
   "glasses.png"
   "eyes_closed_patch.png"
   "mouth_open_patch.png"
+  "purple_sofa_body.png"
+  "purple_sofa_head.png"
+  "purple_sofa_mouth.png"
+  "purple_sofa_feet_fg.png"
+  "purple_kneel.png"
+  "purple_kneel_head.png"
+  "purple_kneel_mouth.png"
+  "purple_floor.png"
+  "purple_floor_head.png"
+  "purple_floor_mouth.png"
+  "purple_floor_hand_fg.png"
+  "purple_floor_leg_fg.png"
 )
 
 for part in "${REQUIRED_PARTS[@]}"; do

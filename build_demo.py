@@ -501,6 +501,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="seg-btn" id="poseStandard" type="button">标准站姿</button>
         <button class="seg-btn" id="poseSitting" type="button">高管坐姿</button>
       </div>
+      <div class="seg-group three" style="margin-top:6px;">
+        <button class="seg-btn" id="posePurpleSofa" type="button">紫裙·靠沙发</button>
+        <button class="seg-btn" id="posePurpleKneel" type="button">紫裙·跪地</button>
+        <button class="seg-btn" id="posePurpleFloor" type="button">紫裙·坐地</button>
+      </div>
       <div class="seg-group" style="margin-top:6px;">
         <button class="seg-btn active" id="viewFull" type="button">全身立绘</button>
         <button class="seg-btn" id="viewPortrait" type="button">半身特写</button>
@@ -578,7 +583,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
 
       <div class="slider-item">
-        <div class="slider-head"><span>高跟轻点 (Foot Tap)</span><span class="slider-val" id="valFoot">0.00</span></div>
+        <div class="slider-head"><span id="lblFootSlider">高跟轻点 (Foot Tap)</span><span class="slider-val" id="valFoot">0.00</span></div>
         <input type="range" id="slFoot" min="0" max="1" step="0.02" value="0" />
       </div>
 
@@ -599,6 +604,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="part-chip"><span>独立 3D 半框眼镜</span><span>glasses.png</span></div>
         <div class="part-chip"><span>闭眼羽化贴片</span><span>eyes_closed_patch.png</span></div>
         <div class="part-chip"><span>张口羽化贴片</span><span>mouth_open_patch.png</span></div>
+        <div class="part-chip"><span>紫裙靠沙发主体</span><span>purple_sofa_body.png</span></div>
+        <div class="part-chip"><span>紫裙裸足前景层</span><span>purple_sofa_feet_fg.png</span></div>
+        <div class="part-chip"><span>紫裙跪地 S 曲线</span><span>purple_kneel.png</span></div>
+        <div class="part-chip"><span>紫裙坐地斜角后撑</span><span>purple_floor.png</span></div>
+        <div class="part-chip"><span>紫裙坐地膝下前景腿</span><span>purple_floor_leg_fg.png</span></div>
       </div>
     </section>
   </aside>
@@ -621,12 +631,25 @@ const PART_ASSETS = {
   eyeRLash: "__EYE_R_LASH_DATA_URI__",
   glasses: "__GLASSES_DATA_URI__",
   blink: "__BLINK_DATA_URI__",
-  mouth: "__MOUTH_DATA_URI__"
+  mouth: "__MOUTH_DATA_URI__",
+  purpleSofaBody: "__PURPLE_SOFA_BODY_DATA_URI__",
+  purpleSofaHead: "__PURPLE_SOFA_HEAD_DATA_URI__",
+  purpleSofaMouth: "__PURPLE_SOFA_MOUTH_DATA_URI__",
+  purpleSofaFeet: "__PURPLE_SOFA_FEET_DATA_URI__",
+  purpleKneel: "__PURPLE_KNEEL_DATA_URI__",
+  purpleKneelHead: "__PURPLE_KNEEL_HEAD_DATA_URI__",
+  purpleKneelMouth: "__PURPLE_KNEEL_MOUTH_DATA_URI__",
+  purpleFloor: "__PURPLE_FLOOR_DATA_URI__",
+  purpleFloorHead: "__PURPLE_FLOOR_HEAD_DATA_URI__",
+  purpleFloorMouth: "__PURPLE_FLOOR_MOUTH_DATA_URI__",
+  purpleFloorHandFg: "__PURPLE_FLOOR_HAND_FG_DATA_URI__",
+  purpleFloorLegFg: "__PURPLE_FLOOR_LEG_FG_DATA_URI__"
 };
 
 const HEAD_V2 = __HEAD_V2_MANIFEST_JSON__;
+const PURPLE_POSES = __PURPLE_POSES_MANIFEST_JSON__;
 
-const TOTAL_TEXTURES = 16;
+const TOTAL_TEXTURES = 28;
 // Measured exact sitting head & knee-joint alignment on 756x1344 canvas (0px seamless fit)
 const SITTING_HEAD_SCALE = 0.945;
 const SITTING_PIVOT_U = 512.0 / 756.0; // 0.6772
@@ -879,6 +902,26 @@ function buildSubPartGrid(cols, rows, uvBounds) {
 const bodyMesh = buildGrid(36, 64, 0.16, 0.84, 0.16, 0.995);
 const sittingBodyMesh = buildGrid(48, 72, 0.20, 0.96, 0.15, 0.98);
 const sittingLegMesh = buildGrid(28, 44, 0.03, 0.53, 0.42, 0.84);
+const _bSH = PURPLE_POSES.purple_sofa.head_uv_bounds;
+const _bSM = PURPLE_POSES.purple_sofa.mouth_uv_bounds;
+const _bKH = PURPLE_POSES.purple_kneel.head_uv_bounds;
+const _bKM = PURPLE_POSES.purple_kneel.mouth_uv_bounds;
+const _bFH = PURPLE_POSES.purple_floor.head_uv_bounds;
+const _bFM = PURPLE_POSES.purple_floor.mouth_uv_bounds;
+const _bFHand = PURPLE_POSES.purple_floor.hand_uv_bounds;
+const _bFLeg = PURPLE_POSES.purple_floor.leg_fg_uv_bounds;
+const purpleSofaBodyMesh = buildGrid(58, 72, 0.02, 0.99, 0.24, 0.94);
+const purpleSofaHeadMesh = buildGrid(52, 58, _bSH[0], _bSH[2], _bSH[1], _bSH[3]);
+const purpleSofaMouthMesh = buildGrid(28, 22, _bSM[0], _bSM[2], _bSM[1], _bSM[3]);
+const purpleSofaFeetMesh = buildGrid(32, 32, 0.68, 0.985, 0.49, 0.75);
+const purpleKneelMesh = buildGrid(54, 76, 0.07, 0.96, 0.14, 0.95);
+const purpleKneelHeadMesh = buildGrid(52, 58, _bKH[0], _bKH[2], _bKH[1], _bKH[3]);
+const purpleKneelMouthMesh = buildGrid(28, 22, _bKM[0], _bKM[2], _bKM[1], _bKM[3]);
+const purpleFloorMesh = buildGrid(54, 76, 0.02, 0.98, 0.20, 0.94);
+const purpleFloorLegMesh = buildGrid(32, 36, _bFLeg[0], _bFLeg[2], _bFLeg[1], _bFLeg[3]);
+const purpleFloorHeadMesh = buildGrid(52, 58, _bFH[0], _bFH[2], _bFH[1], _bFH[3]);
+const purpleFloorMouthMesh = buildGrid(28, 22, _bFM[0], _bFM[2], _bFM[1], _bFM[3]);
+const purpleFloorHandMesh = buildGrid(24, 24, _bFHand[0], _bFHand[2], _bFHand[1], _bFHand[3]);
 const headMesh = buildGrid(44, 52, 0.32, 0.68, 0.05, 0.26);
 const mouthMesh = buildGrid(28, 22, 0.455, 0.545, 0.168, 0.193);
 const shadowQuad = buildGrid(1, 1, 0, 1, 0, 1);
@@ -920,7 +963,7 @@ function loadTexture(key, dataUri) {
 // Live2D parameter state & spring physics
 const state = {
   // User controls
-  pose: "crossed", // "crossed" | "standard" | "sitting"
+  pose: "crossed", // "crossed" | "standard" | "sitting" | "purple_sofa" | "purple_kneel" | "purple_floor"
   followMouse: true,
   autoIdle: true,
   voiceEnabled: true,
@@ -1339,6 +1382,551 @@ function updateSittingLegMesh(explodeX = 0) {
 
   gl.bindBuffer(gl.ARRAY_BUFFER, sittingLegMesh.posBuf);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+}
+
+function isPurplePose(pose = state.pose) {
+  return pose === "purple_sofa" || pose === "purple_kneel" || pose === "purple_floor";
+}
+
+function getActiveAspect(pose = state.pose) {
+  return pose === "purple_sofa" ? PURPLE_POSES.purple_sofa.aspect : ASPECT;
+}
+
+function evalPurpleNeckDelta(ax, ay, az, br) {
+  const axN = Math.max(-1.0, Math.min(1.0, ax / 30.0));
+  const ayN = Math.max(-1.0, Math.min(1.0, ay / 30.0));
+  const azRad = az * (Math.PI / 180.0);
+  // Subtle natural neck-column lean anchored at collarbone (1:1 shared with head pivot -> ZERO chin slip!)
+  const neckBendX = Math.sin(azRad * 0.18) * 0.028 + axN * 0.0018;
+  const neckBendY = Math.max(-0.0012, ayN * 0.0022) - br * 0.0022;
+  return { x: neckBendX, y: neckBendY };
+}
+
+// Independent Head+Hair+Earrings Mesh Updater for #08 Purple Poses!
+// 100% rigid-body whole-head rotation around neck pivot synced 1:1 with Body->Neck FK
+// + OL-proven length-preserving circular-arc pendulum hair & silver tassel earring physics
+// + pose-native razor-sharp anatomical mouth & lower-jaw hinge!
+function updatePurpleHeadMesh(mesh, cfg, opts, explodeX = 0, explodeY = 0) {
+  const {
+    ax, ay, az, br, hx, hTipX, hy, breezeL, breezeR, blink, mouth, mouthForm, gazeX, gazeY,
+    maxRightHairOut = 0.110, maxRightHairIn = 0.048, rollZDeg = 7.2, rollXDeg = 1.4,
+    isMouthPatch = false
+  } = opts;
+  const aspect = cfg.aspect;
+  const axN = Math.max(-1.0, Math.min(1.0, ax / 30.0));
+  const ayN = Math.max(-1.0, Math.min(1.0, ay / 30.0));
+  const azN = Math.max(-1.0, Math.min(1.0, az / 20.0));
+  const neckFK = evalPurpleNeckDelta(ax, ay, az, br);
+
+  const nu = cfg.neck_uv[0], nv = cfg.neck_uv[1];
+  const fu = cfg.face_uv[0], fv = cfg.face_uv[1];
+  const mu = cfg.mouth_uv[0], mv = cfg.mouth_uv[1];
+  const mLipTop = cfg.mouth_lip_top_dy || -0.0032;
+  const jawDropScale = cfg.jaw_drop_scale || 0.0046;
+  const tilt = cfg.head_tilt_rad || 0.0;
+  const cT = Math.cos(tilt), sT = Math.sin(tilt);
+
+  const pxN = (nu - 0.5) * aspect;
+  const pyN = nv - 0.5;
+  // Whole-head rigid rotation around neck pivot (100% uniform across skull, jaw, hair, earrings & mouth patch!)
+  const rot = (azN * rollZDeg + axN * rollXDeg) * Math.PI / 180.0;
+  const cr = Math.cos(rot), sr = Math.sin(rot);
+
+  // Length-preserving bilateral hair arc-pendulum pivots (at left/right temple-ear roots)
+  const pLx = (cfg.hair_L_pivot_uv[0] - 0.5) * aspect;
+  const pLy = cfg.hair_L_pivot_uv[1] - 0.5;
+  const pRx = (cfg.hair_R_pivot_uv[0] - 0.5) * aspect;
+  const pRy = cfg.hair_R_pivot_uv[1] - 0.5;
+
+  const softClampAsym = (val, negLim, posLim) => {
+    if (val >= 0) return posLim * Math.tanh(val / Math.max(0.0005, posLim));
+    return -negLim * Math.tanh(-val / Math.max(0.0005, negLim));
+  };
+
+  // Left hair: negative angle swings outward (left, airy), positive swings inward (gently cushioned!)
+  const angMidL = softClampAsym(hx * 0.085 + breezeL * 0.018, 0.110, 0.045);
+  const angTipL = softClampAsym(hTipX * 0.105 + breezeL * 0.024, 0.138, 0.055);
+  // Right hair: positive angle swings outward (right), negative swings inward (gently cushioned!)
+  const angMidR = softClampAsym(hx * 0.085 + breezeR * 0.018, maxRightHairIn, maxRightHairOut);
+  const angTipR = softClampAsym(hTipX * 0.105 + breezeR * 0.024, maxRightHairIn * 1.15, maxRightHairOut * 1.22);
+
+  const uv = mesh.baseUV;
+  const pos = mesh.posArr;
+  const eyes = [cfg.eye_L_uv, cfg.eye_R_uv];
+
+  for (let i = 0; i < mesh.numVerts; i++) {
+    const u = uv[i * 2], v = uv[i * 2 + 1];
+    let x = (u - 0.5) * aspect;
+    let y = v - 0.5;
+
+    // Upright face-local coordinates (lx = across face, ly = top-to-chin)
+    const dxF = (u - fu) * aspect;
+    const dyF = v - fv;
+    const lx = dxF * cT + dyF * sT;
+    const ly = -dxF * sT + dyF * cT;
+
+    // Upright mouth-local coordinates (mlx = across mouth, mly = top-to-chin from mouth center)
+    const mdx = (u - mu) * aspect;
+    const mdy = v - mv;
+    const mlx = mdx * cT + mdy * sT;
+    const mly = -mdx * sT + mdy * cT;
+
+    // Strict anatomical face + jaw shield (outsideFace === 0.000 everywhere on cheeks/jaw/chin!)
+    const faceR = Math.hypot(lx / cfg.face_rx, ly / cfg.face_ry);
+    const inFace = 1.0 - smoothstep(0.86, 1.15, faceR);
+    const outsideFace = 1.0 - inFace;
+
+    // 0. Zero-Overlap Outer-Rim-Locked Anatomical Mouth & Lower-Jaw Hinge System!
+    // Compute shared lower-jaw + cheek deformation first (outer rim of mouth patch locks 1:1 to this
+    // so shrinking/rounding lips NEVER uncovers the original closed lower lip or smile corners underneath!)
+    const jawHoriz = Math.exp(-0.5 * Math.pow(mlx / (cfg.face_rx * 0.88), 2));
+    // Start jaw drop strictly below the closed lower lip so old lower lip never slides out from under the patch!
+    const jawVert = smoothstep(0.003, 0.011, mly) * smoothstep(0.044, 0.024, mly);
+    const jawW = jawHoriz * jawVert;
+    let headDMly = mouth * jawDropScale * jawW;
+
+    const closedAmt = 1.0 - smoothstep(0.0, 0.14, mouth);
+    const upperPressW = Math.exp(-0.5 * (Math.pow(mlx / 0.014, 2) + Math.pow((mly + 0.0025) / 0.0030, 2)));
+    const lowerPressW = Math.exp(-0.5 * (Math.pow(mlx / 0.014, 2) + Math.pow((mly - 0.0032) / 0.0035, 2)));
+    headDMly += closedAmt * (0.0007 * upperPressW - 0.0009 * lowerPressW);
+
+    const cheekW = Math.exp(-0.5 * (Math.pow(mlx / (cfg.face_rx * 0.72), 2) + Math.pow((mly - 0.003) / 0.016, 2)));
+    const headDMlx = mlx * (mouthForm * 0.065 * mouth * cheekW - mouth * 0.022 * jawW);
+
+    if (isMouthPatch) {
+      // Lips & oral cavity deform freely INSIDE the patch, while the opaque pure-skin outer collar (rRim >= 0.90)
+      // stays 100% locked to headMesh -> mathematically IMPOSSIBLE for original closed lips/corners to double-overlap!
+      const rimRx = cfg.mouth_rim_rx || 0.028;
+      const rimRy = cfg.mouth_rim_ry || 0.018;
+      const rRim = Math.hypot(mlx / rimRx, mly / rimRy);
+      // Keep 100% of upper/lower lips & under-lip contour inside innerW === 1.0 (rRim <= 0.72),
+      // tapering to 0 ONLY across the pure-skin outer collar (0.72..1.02) -> ZERO lip stretch smudge & ZERO overlap!
+      const innerW = 1.0 - smoothstep(0.72, 1.02, rRim);
+
+      const openScaleY = 0.56 + mouth * 0.58;
+      const widthScaleX = 1.0 + mouthForm * 0.14 * Math.min(1.0, mouth * 1.35);
+      const lipDMlx = mlx * (widthScaleX - 1.0);
+      let lipDMly;
+      if (mly >= mLipTop) {
+        lipDMly = (mLipTop + (mly - mLipTop) * openScaleY) - mly;
+      } else {
+        lipDMly = (mLipTop + (mly - mLipTop) * (0.97 + mouth * 0.05) - mouth * 0.0005) - mly;
+      }
+
+      const dMlx = headDMlx * (1.0 - innerW) + lipDMlx * innerW;
+      const dMly = headDMly * (1.0 - innerW) + lipDMly * innerW;
+      x += dMlx * cT - dMly * sT;
+      y += dMlx * sT + dMly * cT;
+    } else {
+      x += headDMlx * cT - headDMly * sT;
+      y += headDMlx * sT + headDMly * cT;
+    }
+
+    // 1. Subtle inner-feature-only 3D parallax (identical on head & mouth patch -> 0px slip!)
+    const innerW = Math.exp(-0.5 * (Math.pow(lx / (cfg.face_rx * 0.50), 2) + Math.pow((ly + 0.004) / (cfg.face_ry * 0.44), 2)))
+      * (1.0 - smoothstep(0.55, 0.88, faceR));
+    if (innerW > 0.001) {
+      const pLxOff = axN * 0.0044 * innerW;
+      const pLyOff = ayN * 0.0034 * innerW;
+      x += pLxOff * cT - pLyOff * sT;
+      y += pLxOff * sT + pLyOff * cT;
+    }
+
+    // 2. Head-local eye gaze & perpendicular upper-lid blink (head mesh only)
+    if (!isMouthPatch) {
+      for (let e = 0; e < 2; e++) {
+        const eu = eyes[e][0], ev = eyes[e][1];
+        const edx = (u - eu) * aspect, edy = v - ev;
+        const elx = edx * cT + edy * sT;
+        const ely = -edx * sT + edy * cT;
+        const eyeW = Math.exp(-0.5 * (Math.pow(elx / 0.014, 2) + Math.pow(ely / 0.0075, 2)));
+        if (eyeW > 0.001) {
+          let dlx = gazeX * 0.0018 * eyeW;
+          let dly = gazeY * 0.0011 * eyeW;
+          if (blink > 0.005) {
+            const lidBand = smoothstep(0.003, -0.009, ely) * Math.exp(-0.5 * (Math.pow(elx / 0.016, 2) + Math.pow((ely + 0.004) / 0.007, 2)));
+            const lowerLid = smoothstep(-0.002, 0.008, ely) * Math.exp(-0.5 * (Math.pow(elx / 0.014, 2) + Math.pow((ely - 0.004) / 0.0055, 2)));
+            dly += blink * (0.0058 * lidBand - 0.0012 * lowerLid);
+          }
+          x += dlx * cT - dly * sT;
+          y += dlx * sT + dly * cT;
+        }
+      }
+
+      // 3. Length-preserving bilateral circular-arc pendulum hair & silver earring physics (STRICTLY * outsideFace!)
+      if (outsideFace > 0.001) {
+        const midFall = smoothstep(-0.020, 0.045, ly);
+        const tipFall = smoothstep(0.015, 0.080, ly);
+        if (midFall > 0.001) {
+          const leftBand = smoothstep(-cfg.face_rx * 0.35, -cfg.face_rx * 1.02, lx) * outsideFace;
+          const rightBand = smoothstep(cfg.face_rx * 0.35, cfg.face_rx * 1.02, lx) * outsideFace;
+
+          if (leftBand > 0.001) {
+            const theta = leftBand * (angMidL * midFall * 0.55 + angTipL * tipFall * 0.45);
+            const cA = Math.cos(theta), sA = Math.sin(theta);
+            const dxH = x - pLx, dyH = y - pLy;
+            x = pLx + dxH * cA + dyH * sA;
+            y = pLy - dxH * sA + dyH * cA;
+            y += hy * 0.0032 * leftBand * tipFall;
+          }
+          if (rightBand > 0.001) {
+            const theta = rightBand * (angMidR * midFall * 0.55 + angTipR * tipFall * 0.45);
+            const cA = Math.cos(theta), sA = Math.sin(theta);
+            const dxH = x - pRx, dyH = y - pRy;
+            x = pRx + dxH * cA + dyH * sA;
+            y = pRy - dxH * sA + dyH * cA;
+            y += hy * 0.0032 * rightBand * tipFall;
+          }
+        }
+      }
+    }
+
+    // 4. 100% Rigid-body whole-head rotation around neck pivot + 1:1 Neck FK sync (ZERO chin slip!)
+    const dxR = x - pxN, dyR = y - pyN;
+    x = pxN + dxR * cr - dyR * sr;
+    y = pyN + dxR * sr + dyR * cr;
+
+    x += neckFK.x + explodeX;
+    y += neckFK.y + explodeY;
+
+    pos[i * 2] = x;
+    pos[i * 2 + 1] = y;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+}
+
+function evalPurpleHeadOpts(brExtra = 0, extra = {}) {
+  const ph = state.hairBreezePhase || 0;
+  const breezeAmp = state.autoIdle ? state.physicsScale : 0;
+  return {
+    ax: state.angleX, ay: state.angleY, az: state.angleZ,
+    br: state.breath + brExtra,
+    hx: state.hairX * state.physicsScale,
+    hTipX: state.hairTipX * state.physicsScale,
+    hy: state.hairY * state.physicsScale,
+    breezeL: (Math.sin(ph * 1.15) * 0.65 + Math.sin(ph * 2.1 + 0.7) * 0.35) * breezeAmp,
+    breezeR: (Math.sin(ph * 1.15 + 1.15) * 0.65 + Math.sin(ph * 2.1 + 1.9) * 0.35) * breezeAmp,
+    blink: state.blink, mouth: state.mouth, mouthForm: state.mouthForm,
+    gazeX: state.gazeX, gazeY: state.gazeY,
+    ...extra
+  };
+}
+
+// Pose 3 (#08 Purple Gown · Reclining Sofa Knee-Hug, 3:4, Barefoot Black Stockings!)
+function updatePurpleSofaMeshes(explodeX = 0) {
+  const cfg = PURPLE_POSES.purple_sofa;
+  const asp = cfg.aspect;
+  const br = state.breath;
+  const bY = state.bustY * state.physicsScale;
+  const bX = state.bustX * state.physicsScale;
+  const hipP = state.hipRecoil * state.physicsScale;
+  const calfP = state.calfSway * state.physicsScale;
+  const headOpts = evalPurpleHeadOpts(0, { maxRightHairOut: 0.110, rollZDeg: 7.4, rollXDeg: 1.4 });
+  const neckFK = evalPurpleNeckDelta(headOpts.ax, headOpts.ay, headOpts.az, headOpts.br);
+
+  // Layer 1: Headless Body + Extended Neck (1:1 Neck FK lean from collarbone -> ZERO chin slip!) + Locked Cream Sofa + Thighs
+  const uv = purpleSofaBodyMesh.baseUV;
+  const pos = purpleSofaBodyMesh.posArr;
+  for (let i = 0; i < purpleSofaBodyMesh.numVerts; i++) {
+    const u = uv[i * 2], v = uv[i * 2 + 1];
+    let x = (u - 0.5) * asp;
+    let y = v - 0.5;
+
+    // 0. Subtle anatomical neck column FK bend (0% at collarbone -> 100% at head pivot)
+    const neckCol = Math.exp(-0.5 * Math.pow((u - cfg.neck_uv[0]) / 0.052, 2));
+    const neckGrad = neckCol * smoothstep(cfg.neck_bot_v + 0.006, cfg.neck_uv[1] - 0.012, v);
+    x += neckFK.x * neckGrad;
+    y += neckFK.y * neckGrad;
+
+    // Lush bust breathing & soft click Q-bounce (strictly below neck so neck stays 100% solid!)
+    const bustW = gaussian(u - cfg.bust_uv[0], v - cfg.bust_uv[1], 0.095, 0.064) * smoothstep(0.340, 0.375, v);
+    y -= br * 0.0062 * bustW;
+    x += (u - cfg.bust_uv[0]) * asp * br * 0.028 * bustW;
+    x += bX * 0.015 * bustW + (u - cfg.bust_uv[0]) * asp * (-bY * 0.16) * bustW;
+    y += bY * 0.022 * bustW;
+
+    // Bent knees & plush thighs gentle breath + click recoil (fades smoothly to 0 before sofa edges)
+    const thighW = gaussian(u - cfg.hip_uv[0], v - cfg.hip_uv[1], 0.115, 0.090) * smoothstep(0.68, 0.56, u);
+    x += hipP * 0.008 * thighW;
+    y -= (br * 0.0024 + Math.abs(hipP) * 0.004) * thighW;
+
+    // Subtle knee hug ripple on calfSway
+    const kneeW = gaussian(u - 0.585, v - 0.435, 0.085, 0.065);
+    y -= calfP * 0.005 * kneeW;
+
+    pos[i * 2] = x - explodeX * 0.28;
+    pos[i * 2 + 1] = y;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, purpleSofaBodyMesh.posBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+
+  // Layer 2: Foreground Barefoot Black-Stockinged Calves & Feet (ZERO sofa warp!)
+  const act = state.footTap;
+  const idleSway = state.autoIdle ? Math.sin(state.danglePhase * 1.15) * 0.18 * state.physicsScale : 0;
+  const fCurl = act + idleSway + calfP * 0.45;
+  const bCurl = act * 0.82 + (state.autoIdle ? Math.sin(state.danglePhase * 1.15 - 0.55) * 0.16 * state.physicsScale : 0) + calfP * 0.30;
+
+  const fuv = purpleSofaFeetMesh.baseUV;
+  const fpos = purpleSofaFeetMesh.posArr;
+  for (let i = 0; i < purpleSofaFeetMesh.numVerts; i++) {
+    const u = fuv[i * 2], v = fuv[i * 2 + 1];
+    let x = (u - 0.5) * asp;
+    let y = v - 0.5;
+
+    const cutV = 0.590 - 0.58 * (u - 0.690);
+    const seamW = smoothstep(0.015, 0.085, v - cutV);
+
+    if (seamW > 0.001) {
+      const isBack = smoothstep(0.835, 0.875, u) * smoothstep(0.715, 0.655, v);
+      const isFront = 1.0 - isBack;
+
+      if (isFront > 0.01) {
+        const ax = (cfg.ankle_F_uv[0] - 0.5) * asp;
+        const ay = cfg.ankle_F_uv[1] - 0.5;
+        const ang = -fCurl * 0.085 * seamW * isFront;
+        const c = Math.cos(ang), s = Math.sin(ang);
+        const dx = x - ax, dy = y - ay;
+        x = ax + dx * c - dy * s;
+        y = ay + dx * s + dy * c;
+        const toeW = gaussian(u - cfg.toe_F_uv[0], v - cfg.toe_F_uv[1], 0.045, 0.030) * seamW * isFront;
+        y -= fCurl * 0.0085 * toeW;
+        x -= fCurl * 0.0040 * toeW;
+      }
+
+      if (isBack > 0.01) {
+        const ax = (cfg.ankle_B_uv[0] - 0.5) * asp;
+        const ay = cfg.ankle_B_uv[1] - 0.5;
+        const ang = -bCurl * 0.075 * seamW * isBack;
+        const c = Math.cos(ang), s = Math.sin(ang);
+        const dx = x - ax, dy = y - ay;
+        x = ax + dx * c - dy * s;
+        y = ay + dx * s + dy * c;
+        const toeW = gaussian(u - cfg.toe_B_uv[0], v - cfg.toe_B_uv[1], 0.045, 0.030) * seamW * isBack;
+        y -= bCurl * 0.0075 * toeW;
+        x -= bCurl * 0.0035 * toeW;
+      }
+    }
+
+    fpos[i * 2] = x + explodeX * 0.22;
+    fpos[i * 2 + 1] = y;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, purpleSofaFeetMesh.posBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, fpos);
+
+  // Layer 3: Independent Head + Purple Hair + Silver Earrings + Dedicated Speaking Mouth Patch!
+  updatePurpleHeadMesh(purpleSofaHeadMesh, cfg, headOpts, explodeX * 0.14, 0);
+  if (explodeX > 0.02 || state.mouth > 0.03) {
+    updatePurpleHeadMesh(purpleSofaMouthMesh, cfg, { ...headOpts, isMouthPatch: true }, explodeX * 0.36, explodeX * 0.05);
+  }
+}
+
+// Pose 4 (#08 Purple Gown · Kneeling Exaggerated S-Curve, 9:16, Barefoot!)
+function updatePurpleKneelMesh(explodeX = 0) {
+  const cfg = PURPLE_POSES.purple_kneel;
+  const asp = cfg.aspect;
+  const br = state.breath;
+  const act = state.footTap; // Action = deep arch chest-lift + raised-arm hair caress + tucked barefoot toe-flex!
+  const bY = state.bustY * state.physicsScale;
+  const bX = state.bustX * state.physicsScale;
+  const hipP = state.hipRecoil * state.physicsScale;
+  const calfP = state.calfSway * state.physicsScale;
+  const idleArch = state.autoIdle ? Math.sin(state.danglePhase * 0.95) * 0.14 * state.physicsScale : 0;
+  const headOpts = evalPurpleHeadOpts(act * 0.55, { maxRightHairOut: 0.085, maxRightHairIn: 0.036, rollZDeg: 5.6, rollXDeg: 1.2 });
+  const neckFK = evalPurpleNeckDelta(headOpts.ax, headOpts.ay, headOpts.az, headOpts.br);
+
+  // Layer 1: Headless Body + Extended Neck (1:1 Neck FK) + Raised Left Arm (behind head!) + Collarbone Hand
+  const uv = purpleKneelMesh.baseUV;
+  const pos = purpleKneelMesh.posArr;
+  for (let i = 0; i < purpleKneelMesh.numVerts; i++) {
+    const u = uv[i * 2], v = uv[i * 2 + 1];
+    let x = (u - 0.5) * asp;
+    let y = v - 0.5;
+
+    // 0. Subtle anatomical neck column FK bend (0% at collarbone -> 100% at head pivot)
+    const neckCol = Math.exp(-0.5 * Math.pow((u - cfg.neck_uv[0]) / 0.062, 2));
+    const neckGrad = neckCol * smoothstep(cfg.neck_bot_v + 0.006, cfg.neck_uv[1] - 0.014, v);
+    x += neckFK.x * neckGrad;
+    y += neckFK.y * neckGrad;
+
+    const kneeAnchor = 1.0 - smoothstep(0.83, 0.90, v) * smoothstep(0.75, 0.64, u);
+
+    // 1. Explosive Bust Deep-Arch Breath + Action Swell + Click Q-Bounce (strictly below neck!)
+    const bustW = gaussian(u - cfg.bust_uv[0], v - cfg.bust_uv[1], 0.165, 0.084) * smoothstep(0.288, 0.325, v);
+    const swell = br + act * 0.95 + idleArch * 0.35;
+    y -= swell * 0.0085 * bustW;
+    x -= swell * 0.0055 * bustW;
+    x += (u - cfg.bust_uv[0]) * asp * swell * 0.032 * bustW;
+    x += bX * 0.016 * bustW + (u - cfg.bust_uv[0]) * asp * (-bY * 0.18) * bustW;
+    y += bY * 0.024 * bustW;
+
+    // 2. Snatched Waist + Lush Rounded Hips S-Curve accent
+    const hipW = gaussian(u - cfg.hip_uv[0], v - cfg.hip_uv[1], 0.155, 0.115) * kneeAnchor;
+    x += (swell * 0.0045 + hipP * 0.010) * hipW;
+    y -= Math.abs(hipP) * 0.0045 * hipW;
+
+    // 3. Raised Left Arm (behind hair) graceful hair-caress sway on action & breath!
+    const armUpW = gaussian(u - cfg.arm_up_uv[0], v - cfg.arm_up_uv[1], 0.120, 0.110) * smoothstep(0.615, 0.680, u);
+    if (armUpW > 0.001) {
+      const aLift = (act * 0.011 + br * 0.004 + idleArch * 0.003);
+      y -= aLift * armUpW;
+      x += aLift * 0.55 * armUpW;
+    }
+
+    // 4. Collarbone Right Hand gentle caress glide (strictly below neck!)
+    const armColW = gaussian(u - cfg.arm_collar_uv[0], v - cfg.arm_collar_uv[1], 0.090, 0.070) * smoothstep(0.285, 0.308, v);
+    y -= (act * 0.006 + br * 0.0035) * armColW;
+    x += act * 0.004 * armColW;
+
+    // 5. Tucked Barefoot Black-Stockinged Foot subtle toe-curl & arch flex (NO heel-tap!)
+    const footW = gaussian(u - cfg.foot_uv[0], v - cfg.foot_uv[1], 0.095, 0.048) * smoothstep(0.71, 0.78, u);
+    if (footW > 0.001) {
+      const fPulse = act * 0.75 + calfP * 0.45 + idleArch * 0.25;
+      y -= fPulse * 0.008 * footW;
+      x -= fPulse * 0.004 * footW;
+    }
+
+    pos[i * 2] = x - explodeX * 0.24;
+    pos[i * 2 + 1] = y;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, purpleKneelMesh.posBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+
+  // Layer 2: Independent Head + Purple Hair + Silver Earrings + Dedicated Speaking Mouth Patch!
+  updatePurpleHeadMesh(purpleKneelHeadMesh, cfg, headOpts, explodeX * 0.16, 0);
+  if (explodeX > 0.02 || state.mouth > 0.03) {
+    updatePurpleHeadMesh(purpleKneelMouthMesh, cfg, { ...headOpts, isMouthPatch: true }, explodeX * 0.38, explodeX * 0.05);
+  }
+}
+
+// Pose 5 (#08 Purple Gown · Seated on Floor Leaning Back Diagonal, 9:16, Silver-Black Stilettos!)
+function updatePurpleFloorMesh(explodeX = 0) {
+  const cfg = PURPLE_POSES.purple_floor;
+  const asp = cfg.aspect;
+  const br = state.breath;
+  const act = state.footTap; // Action = elevated crossed-leg silver-black stiletto sway + collarbone glide!
+  const bY = state.bustY * state.physicsScale;
+  const bX = state.bustX * state.physicsScale;
+  const hipP = state.hipRecoil * state.physicsScale;
+  const calfP = state.calfSway * state.physicsScale;
+  const idleSway = state.autoIdle ? Math.sin(state.danglePhase * 1.25) * 0.032 * state.physicsScale : 0;
+  // Slightly gentler right-hair outward sway so right hair passes smoothly behind resting left fingertips!
+  const headOpts = evalPurpleHeadOpts(0, { maxRightHairOut: 0.055, maxRightHairIn: 0.032, rollZDeg: 5.6, rollXDeg: 1.2 });
+  const neckFK = evalPurpleNeckDelta(headOpts.ax, headOpts.ay, headOpts.az, headOpts.br);
+
+  // Real anatomical foreground knee joint & ankle pivots (TRUE rigid knee-down swing like executive sitting!)
+  const kneeX = (cfg.knee_fg_uv[0] - 0.5) * asp;
+  const kneeY = cfg.knee_fg_uv[1] - 0.5;
+  const ankX = (cfg.ankle_fg_uv[0] - 0.5) * asp;
+  const ankY = cfg.ankle_fg_uv[1] - 0.5;
+  // Negative angle (in Y-down space) rotates the right-pointing lower leg & stiletto UPWARD gracefully around real knee!
+  const heelAngle = -(idleSway + act * 0.115 + calfP * 0.062);
+  const ankleFlick = -(act * 0.032 + calfP * 0.018);
+
+  // Helper so left hand moves identically on both body & foreground fingertips overlay!
+  const evalCollarArmDelta = (u, v) => {
+    const w = gaussian(u - cfg.arm_collar_uv[0], v - cfg.arm_collar_uv[1], 0.100, 0.085) * smoothstep(0.415, 0.455, u);
+    return [-act * 0.0032 * w, -(act * 0.0058 + br * 0.0028) * w];
+  };
+
+  // Layer 1: Headless Body + Extended Neck (1:1 Neck FK) + Supporting Arm + Reconstructed Back Leg (ZERO leg distortion!)
+  const uv = purpleFloorMesh.baseUV;
+  const pos = purpleFloorMesh.posArr;
+  for (let i = 0; i < purpleFloorMesh.numVerts; i++) {
+    const u = uv[i * 2], v = uv[i * 2 + 1];
+    let x = (u - 0.5) * asp;
+    let y = v - 0.5;
+
+    const palmPin = 1.0 - smoothstep(0.18, 0.06, Math.hypot(u - cfg.support_hand_uv[0], v - cfg.support_hand_uv[1]));
+
+    // 0. Subtle anatomical neck column FK bend (0% at collarbone -> 100% at head pivot)
+    const neckCol = Math.exp(-0.5 * Math.pow((u - cfg.neck_uv[0]) / 0.056, 2));
+    const neckGrad = neckCol * smoothstep(cfg.neck_bot_v + 0.006, cfg.neck_uv[1] - 0.012, v);
+    x += neckFK.x * neckGrad;
+    y += neckFK.y * neckGrad;
+
+    // 1. Explosive Bust Breathing + Click Q-Bounce (strictly below neck!)
+    const bustW = gaussian(u - cfg.bust_uv[0], v - cfg.bust_uv[1], 0.145, 0.080) * palmPin * smoothstep(0.282, 0.318, v);
+    y -= br * 0.0072 * bustW;
+    x += (u - cfg.bust_uv[0]) * asp * br * 0.028 * bustW;
+    x += bX * 0.015 * bustW + (u - cfg.bust_uv[0]) * asp * (-bY * 0.17) * bustW;
+    y += bY * 0.023 * bustW;
+
+    // 2. Left Collarbone Hand graceful glide on action & breath
+    const [adx, ady] = evalCollarArmDelta(u, v);
+    x += adx; y += ady;
+
+    // 3. Lush Crossed Thighs & Hips recoil on click
+    const hipW = gaussian(u - cfg.hip_uv[0], v - cfg.hip_uv[1], 0.155, 0.105) * palmPin;
+    x += hipP * 0.0085 * hipW;
+    y -= Math.abs(hipP) * 0.0045 * hipW;
+
+    pos[i * 2] = x - explodeX * 0.24;
+    pos[i * 2 + 1] = y;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, purpleFloorMesh.posBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+
+  // Layer 1B: Dedicated Foreground Knee-Down Lower Leg + Silver-Black Stiletto
+  // (TRUE RIGID WHOLE-SHIN KNEE ROTATION around real knee joint -> ZERO mid-shin bend, ZERO back-leg drag!)
+  const kneePalmPin = 1.0 - smoothstep(0.18, 0.06, Math.hypot(cfg.knee_fg_uv[0] - cfg.support_hand_uv[0], cfg.knee_fg_uv[1] - cfg.support_hand_uv[1]));
+  const kneeHipW = gaussian(cfg.knee_fg_uv[0] - cfg.hip_uv[0], cfg.knee_fg_uv[1] - cfg.hip_uv[1], 0.155, 0.105) * kneePalmPin;
+  const kneeShiftX = hipP * 0.0085 * kneeHipW;
+  const kneeShiftY = -Math.abs(hipP) * 0.0045 * kneeHipW;
+
+  const luv = purpleFloorLegMesh.baseUV;
+  const lpos = purpleFloorLegMesh.posArr;
+  for (let i = 0; i < purpleFloorLegMesh.numVerts; i++) {
+    const u = luv[i * 2], v = luv[i * 2 + 1];
+    let x = (u - 0.5) * asp;
+    let y = v - 0.5;
+
+    // Distance along shin axis from real knee joint (normalized aspect-corrected coords)
+    const sShin = (x - kneeX) * 0.768 + (y - kneeY) * 0.640;
+    // 100% uniform (1.0) right past kneecap all the way to stiletto tip -> ZERO rubber shin bend!
+    const kneeW = smoothstep(-0.010, 0.020, sShin);
+
+    if (kneeW > 0.001) {
+      // 1) Subtle secondary ankle/stiletto flick before whole-shin rotation
+      const shoeW = smoothstep(0.79, 0.84, v) * kneeW;
+      if (shoeW > 0.001) {
+        const aT = ankleFlick * shoeW;
+        const cA = Math.cos(aT), sA = Math.sin(aT);
+        const dxA = x - ankX, dyA = y - ankY;
+        x = ankX + dxA * cA - dyA * sA;
+        y = ankY + dxA * sA + dyA * cA;
+      }
+      // 2) TRUE RIGID WHOLE-SHIN ROTATION directly around real knee joint!
+      const theta = heelAngle * kneeW;
+      const cK = Math.cos(theta), sK = Math.sin(theta);
+      const dxK = x - kneeX, dyK = y - kneeY;
+      x = kneeX + dxK * cK - dyK * sK;
+      y = kneeY + dxK * sK + dyK * cK;
+    }
+
+    lpos[i * 2] = x + kneeShiftX - explodeX * 0.08;
+    lpos[i * 2 + 1] = y + kneeShiftY;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, purpleFloorLegMesh.posBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, lpos);
+
+  // Layer 2: Independent Head + Purple Hair + Silver Earrings + Dedicated Speaking Mouth Patch!
+  updatePurpleHeadMesh(purpleFloorHeadMesh, cfg, headOpts, explodeX * 0.12, 0);
+  if (explodeX > 0.02 || state.mouth > 0.03) {
+    updatePurpleHeadMesh(purpleFloorMouthMesh, cfg, { ...headOpts, isMouthPatch: true }, explodeX * 0.36, explodeX * 0.05);
+  }
+
+  // Layer 3: Foreground Resting Left Fingertips (cleanly IN FRONT of right hair tips!)
+  const huv = purpleFloorHandMesh.baseUV;
+  const hpos = purpleFloorHandMesh.posArr;
+  for (let i = 0; i < purpleFloorHandMesh.numVerts; i++) {
+    const u = huv[i * 2], v = huv[i * 2 + 1];
+    const [adx, ady] = evalCollarArmDelta(u, v);
+    hpos[i * 2] = (u - 0.5) * asp + adx + explodeX * 0.28;
+    hpos[i * 2 + 1] = (v - 0.5) + ady;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, purpleFloorHandMesh.posBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, hpos);
 }
 
 // Shared head vertex transform with REAL anatomical jaw + cheek + lip + 5 distinct mesh expressions!
@@ -1814,7 +2402,17 @@ const FOOT_LINES = [
   "别碰鞋跟，踩到你手我可不负责。",
   "怎么，连我的高跟鞋都不放过？真是拿你没办法。"
 ];
-const lineCursor = { normal: 0, head: 0, bust: 0, thigh: 0, calf: 0, foot: 0 };
+const BAREFOOT_LINES = [
+  "嗯……黑丝脚尖你也敢碰？手挺不老实啊。",
+  "别乱挠脚心……小心我一脚蹬你脸上。",
+  "呵，脱了高跟鞋就这么让你移不开眼吗？"
+];
+const SILVER_HEEL_LINES = [
+  "这双银黑细高跟可比公司那双还尖，碰坏了你赔？",
+  "嗯？盯着我晃鞋尖看这么久，魂都要勾走了吧。",
+  "手放乖点……再乱碰鞋跟，今晚别想早走。"
+];
+const lineCursor = { normal: 0, head: 0, bust: 0, thigh: 0, calf: 0, foot: 0, barefoot: 0, silverHeel: 0 };
 
 function nextLine(bucket, list) {
   const line = list[lineCursor[bucket] % list.length];
@@ -1976,10 +2574,16 @@ function triggerZoneReaction(zone) {
   } else if (zone === "foot") {
     state.exprDur = 3.5;
     state.footTapAnimT = 0;
-    state.footTapDouble = true;
+    state.footTapDouble = !isPurplePose();
     state.glanceDownUntil = nowS + 2.2;
     state.blinkAnimT = 0;
-    speakLine(nextLine("foot", FOOT_LINES));
+    if (state.pose === "purple_sofa" || state.pose === "purple_kneel") {
+      speakLine(nextLine("barefoot", BAREFOOT_LINES));
+    } else if (state.pose === "purple_floor") {
+      speakLine(nextLine("silverHeel", SILVER_HEEL_LINES));
+    } else {
+      speakLine(nextLine("foot", FOOT_LINES));
+    }
   }
 }
 
@@ -2062,12 +2666,62 @@ chkAuto.addEventListener("change", () => {
 const poseCrossed = document.getElementById("poseCrossed");
 const poseStandard = document.getElementById("poseStandard");
 const poseSitting = document.getElementById("poseSitting");
+const posePurpleSofa = document.getElementById("posePurpleSofa");
+const posePurpleKneel = document.getElementById("posePurpleKneel");
+const posePurpleFloor = document.getElementById("posePurpleFloor");
+const btnFootTap = document.getElementById("btnFootTap");
+const lblFootSlider = document.getElementById("lblFootSlider");
+const stageHint = document.getElementById("stageHint");
+
+const POSE_UI_META = {
+  crossed: {
+    btn: "前后磕鞋",
+    slider: "高跟轻点 (Foot Tap)",
+    hint: "点头部 · 点胸口 · 点大腿根 · 点小腿 · 点高跟鞋，各有专属神态与台词 · 滚轮缩放"
+  },
+  standard: {
+    btn: "前后磕鞋",
+    slider: "高跟轻点 (Foot Tap)",
+    hint: "点头部 · 点胸口 · 点大腿根 · 点小腿 · 点高跟鞋，各有专属神态与台词 · 滚轮缩放"
+  },
+  sitting: {
+    btn: "翘腿荡鞋",
+    slider: "翘腿荡鞋 (Leg Sway)",
+    hint: "点头部 · 点胸口 · 点黑丝大腿 · 点小腿 · 点红底高跟，各有专属反应 · 滚轮缩放"
+  },
+  purple_sofa: {
+    btn: "足尖轻勾",
+    slider: "足尖轻勾 (Barefoot Curl)",
+    hint: "紫裙·靠沙发（黑丝光脚）：点头部 · 点胸口 · 点黑丝大腿 · 点裸足脚尖 · 滚轮缩放"
+  },
+  purple_kneel: {
+    btn: "反弓撩发",
+    slider: "反弓撩发 (Arch & Hair)",
+    hint: "紫裙·跪地（黑丝光脚）：点头部 · 点胸口 · 点腰臀曲线 · 点黑丝大腿 · 点脚尖 · 滚轮缩放"
+  },
+  purple_floor: {
+    btn: "交叠晃鞋",
+    slider: "交叠晃鞋 (Heel Sway)",
+    hint: "紫裙·坐地后撑（银黑细高跟）：点头部 · 点胸口 · 点黑丝大腿 · 点银黑高跟 · 滚轮缩放"
+  }
+};
 
 function setPose(pose) {
   state.pose = pose;
+  state.footTapAnimT = -1;
+  state.idleBeat = null;
   poseCrossed.classList.toggle("active", pose === "crossed");
   poseStandard.classList.toggle("active", pose === "standard");
   poseSitting.classList.toggle("active", pose === "sitting");
+  posePurpleSofa.classList.toggle("active", pose === "purple_sofa");
+  posePurpleKneel.classList.toggle("active", pose === "purple_kneel");
+  posePurpleFloor.classList.toggle("active", pose === "purple_floor");
+
+  const meta = POSE_UI_META[pose] || POSE_UI_META.crossed;
+  btnFootTap.textContent = meta.btn;
+  lblFootSlider.textContent = meta.slider;
+  stageHint.textContent = meta.hint;
+
   if (viewPortrait.classList.contains("active")) {
     setView("portrait");
   }
@@ -2076,6 +2730,9 @@ function setPose(pose) {
 poseCrossed.addEventListener("click", () => setPose("crossed"));
 poseStandard.addEventListener("click", () => setPose("standard"));
 poseSitting.addEventListener("click", () => setPose("sitting"));
+posePurpleSofa.addEventListener("click", () => setPose("purple_sofa"));
+posePurpleKneel.addEventListener("click", () => setPose("purple_kneel"));
+posePurpleFloor.addEventListener("click", () => setPose("purple_floor"));
 
 const viewFull = document.getElementById("viewFull");
 const viewPortrait = document.getElementById("viewPortrait");
@@ -2091,6 +2748,18 @@ function setView(mode) {
     state.zoomTarget = 1.95;
     state.panXTarget = -0.14;
     state.panYTarget = 0.21;
+  } else if (state.pose === "purple_sofa") {
+    state.zoomTarget = 1.85;
+    state.panXTarget = 0.16;
+    state.panYTarget = 0.16;
+  } else if (state.pose === "purple_kneel") {
+    state.zoomTarget = 1.90;
+    state.panXTarget = -0.02;
+    state.panYTarget = 0.22;
+  } else if (state.pose === "purple_floor") {
+    state.zoomTarget = 1.90;
+    state.panXTarget = 0.08;
+    state.panYTarget = 0.22;
   } else {
     state.zoomTarget = 2.05;
     state.panXTarget = 0;
@@ -2146,7 +2815,7 @@ txtSay.addEventListener("keydown", (e) => {
 
 document.getElementById("btnFootTap").addEventListener("click", () => {
   state.footTapAnimT = 0;
-  state.footTapDouble = true;
+  state.footTapDouble = !isPurplePose();
 });
 
 document.getElementById("btnReset").addEventListener("click", () => {
@@ -2229,7 +2898,8 @@ window.addEventListener("mouseup", (e) => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = canvas.width;
     const h = canvas.height;
-    const baseScale = Math.min(h * 0.94, w * 1.48) * state.zoom;
+    const activeAsp = getActiveAspect();
+    const baseScale = Math.min(h * 0.94, w * (activeAsp > 0.65 ? 1.18 : 1.48)) * state.zoom;
     const offsetX = w * 0.5 + state.panX * baseScale;
     const offsetY = h * 0.52 + state.panY * baseScale;
 
@@ -2237,11 +2907,47 @@ window.addEventListener("mouseup", (e) => {
     const clickPxY = (e.clientY - rect.top) * dpr;
     const normX = (clickPxX - offsetX) / baseScale;
     const normY = (clickPxY - offsetY) / baseScale;
-    const hitU = normX / ASPECT + 0.5;
+    const hitU = normX / activeAsp + 0.5;
     const hitV = normY + 0.5;
     const nowS = performance.now() * 0.001;
 
-    if (state.pose === "sitting") {
+    if (state.pose === "purple_sofa") {
+      if (hitV >= 0.15 && hitV <= 0.34 && hitU >= 0.10 && hitU <= 0.35) {
+        triggerZoneReaction("head");
+      } else if (hitV >= 0.33 && hitV <= 0.50 && hitU >= 0.22 && hitU <= 0.48) {
+        triggerZoneReaction("bust");
+      } else if (hitV >= 0.60 && hitV <= 0.74 && hitU >= 0.71 && hitU <= 0.97) {
+        triggerZoneReaction("foot");
+      } else if (hitV >= 0.40 && hitV <= 0.63 && hitU >= 0.58 && hitU <= 0.85) {
+        triggerZoneReaction("calf");
+      } else if (hitV >= 0.38 && hitV <= 0.70 && hitU >= 0.35 && hitU <= 0.66) {
+        triggerZoneReaction("thigh");
+      }
+    } else if (state.pose === "purple_kneel") {
+      if (hitV >= 0.10 && hitV <= 0.28 && hitU >= 0.36 && hitU <= 0.66) {
+        triggerZoneReaction("head");
+      } else if (hitV >= 0.30 && hitV <= 0.49 && hitU >= 0.20 && hitU <= 0.62) {
+        triggerZoneReaction("bust");
+      } else if (hitV >= 0.77 && hitV <= 0.90 && hitU >= 0.72 && hitU <= 0.96) {
+        triggerZoneReaction("foot");
+      } else if (hitV >= 0.49 && hitV <= 0.74 && hitU >= 0.28 && hitU <= 0.76) {
+        triggerZoneReaction("thigh");
+      } else if (hitV >= 0.72 && hitV <= 0.93 && hitU >= 0.10 && hitU <= 0.72) {
+        triggerZoneReaction("calf");
+      }
+    } else if (state.pose === "purple_floor") {
+      if (hitV >= 0.11 && hitV <= 0.27 && hitU >= 0.20 && hitU <= 0.48) {
+        triggerZoneReaction("head");
+      } else if (hitV >= 0.28 && hitV <= 0.45 && hitU >= 0.18 && hitU <= 0.52) {
+        triggerZoneReaction("bust");
+      } else if ((hitV >= 0.78 && hitV <= 0.93 && hitU >= 0.78 && hitU <= 0.96) || (hitV >= 0.64 && hitV <= 0.76 && hitU >= 0.78 && hitU <= 0.98)) {
+        triggerZoneReaction("foot");
+      } else if (hitV >= 0.64 && hitV <= 0.82 && hitU >= 0.52 && hitU <= 0.86) {
+        triggerZoneReaction("calf");
+      } else if (hitV >= 0.45 && hitV <= 0.73 && hitU >= 0.24 && hitU <= 0.74) {
+        triggerZoneReaction("thigh");
+      }
+    } else if (state.pose === "sitting") {
       // Sitting pose UV zones (measured on 756x1344 body_sitting.png + head_full.png):
       if (hitV >= 0.085 && hitV < 0.255 && hitU >= 0.53 && hitU <= 0.80) {
         triggerZoneReaction("head");
@@ -2341,12 +3047,21 @@ function stepExecutiveDirector(now, dt, isSpeaking, exprEnv) {
   }
   const pointerActive = (now - state.lastPointerMoveT) < 1.8 || state.isDragging;
   if (!isSpeaking && exprEnv < 0.05 && !pointerActive && !state.idleBeat && now >= state.nextBeatT) {
-    const kinds = ["executive_inspect", "aloof_glance", "calm_sigh", "heels_poise"];
+    let kinds;
+    if (state.pose === "purple_sofa") {
+      kinds = ["sofa_languid_glance", "calm_sigh", "sofa_toe_curl", "aloof_glance"];
+    } else if (state.pose === "purple_kneel") {
+      kinds = ["kneel_haughty_gaze", "kneel_arch_caress", "calm_sigh", "aloof_glance"];
+    } else if (state.pose === "purple_floor") {
+      kinds = ["floor_sultry_smirk", "floor_heel_sway", "calm_sigh", "aloof_glance"];
+    } else {
+      kinds = ["executive_inspect", "aloof_glance", "calm_sigh", "heels_poise"];
+    }
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
-    const dur = kind === "calm_sigh" ? 3.2 : kind === "aloof_glance" ? 3.5 : 3.0;
+    const dur = (kind === "calm_sigh" || kind === "kneel_arch_caress") ? 3.4 : (kind === "aloof_glance" ? 3.5 : 3.0);
     const side = Math.random() < 0.5 ? -1 : 1;
     state.idleBeat = { kind, t0: now, dur, side, triggeredTap: false, triggeredBlink: false };
-    state.nextBeatT = now + dur + 6.5 + Math.random() * 5.5;
+    state.nextBeatT = now + dur + 6.0 + Math.random() * 5.0;
   }
   if (state.idleBeat && (isSpeaking || exprEnv > 0.1 || state.isDragging)) {
     state.idleBeat = null;
@@ -2390,13 +3105,64 @@ function stepExecutiveDirector(now, dt, isSpeaking, exprEnv) {
     out.blinkAdd = sighClose * 0.72;
     out.breathBoost = 0.28 * env;
   } else if (b.kind === "heels_poise") {
-    // Confident chin lift + stiletto heel tap + aloof side-eye
+    // Confident chin lift + stiletto heel tap + aloof side-eye (OL poses only!)
     out.ay = -3.2 * env;
     out.ax = b.side * 5.0 * env;
     out.gazeX = -b.side * 0.32 * env;
     out.gazeY = 0.16 * env;
     out.browLift = 0.30 * env;
     if (!b.triggeredTap && u > 0.22 && state.footTapAnimT < 0) {
+      b.triggeredTap = true;
+      state.footTapAnimT = 0;
+      state.footTapDouble = false;
+    }
+  } else if (b.kind === "sofa_languid_glance") {
+    // Purple Sofa: lazy aristocratic tilt + slow dreamy half-blink
+    out.az = b.side * 4.5 * env;
+    out.ax = b.side * 4.0 * env;
+    out.ay = 2.5 * env;
+    out.gazeX = -b.side * 0.28 * env;
+    out.blinkAdd = 0.32 * env;
+  } else if (b.kind === "sofa_toe_curl") {
+    // Purple Sofa: playful barefoot toe-curl + gentle glance toward feet (NO heel tap!)
+    out.ay = 3.2 * env;
+    out.ax = 5.5 * env;
+    out.gazeX = 0.35 * env;
+    out.gazeY = 0.22 * env;
+    if (!b.triggeredTap && u > 0.18 && state.footTapAnimT < 0) {
+      b.triggeredTap = true;
+      state.footTapAnimT = 0;
+      state.footTapDouble = false;
+    }
+  } else if (b.kind === "kneel_haughty_gaze") {
+    // Purple Kneel: haughty chin-up bedroom gaze + deepened breath
+    out.ay = -4.2 * env;
+    out.az = b.side * 4.8 * env;
+    out.gazeY = 0.22 * env;
+    out.blinkAdd = 0.28 * env;
+    out.breathBoost = 0.35 * env;
+  } else if (b.kind === "kneel_arch_caress") {
+    // Purple Kneel: sensual chest-arch + raised-arm hair-caress wave (NO heel tap!)
+    out.ay = -2.8 * env;
+    out.az = -3.6 * env;
+    out.breathBoost = 0.45 * env;
+    if (!b.triggeredTap && u > 0.16 && state.footTapAnimT < 0) {
+      b.triggeredTap = true;
+      state.footTapAnimT = 0;
+      state.footTapDouble = false;
+    }
+  } else if (b.kind === "floor_sultry_smirk") {
+    // Purple Floor: leaning side-tilt bedroom smirk
+    out.az = 5.0 * env;
+    out.ax = -4.5 * env;
+    out.gazeX = 0.32 * env;
+    out.blinkAdd = 0.24 * env;
+  } else if (b.kind === "floor_heel_sway") {
+    // Purple Floor: languid elevated silver-black stiletto sway + collarbone glide
+    out.az = -3.8 * env;
+    out.ay = -2.2 * env;
+    out.gazeX = 0.26 * env;
+    if (!b.triggeredTap && u > 0.18 && state.footTapAnimT < 0) {
       b.triggeredTap = true;
       state.footTapAnimT = 0;
       state.footTapDouble = false;
@@ -2629,9 +3395,9 @@ function frame() {
   state.headDodgeX += state.headDodgeVX * dt;
   state.headDodgeY += state.headDodgeVY * dt;
 
-  // Front-to-Back Heel Tap timing (crisp toe lift -> decisive tap down!)
+  // Pose-aware primary action timing (crisp heel-tap on OL poses; sensual smooth wave on purple poses!)
   let footTarget = state.manualFoot;
-  if (state.autoIdle && !prefersReduced) {
+  if (state.autoIdle && !prefersReduced && !isPurplePose()) {
     if (now >= state.nextFootTapAt && state.footTapAnimT < 0) {
       state.footTapAnimT = 0;
       state.footTapDouble = Math.random() < 0.5;
@@ -2640,18 +3406,26 @@ function frame() {
   }
   if (state.footTapAnimT >= 0) {
     state.footTapAnimT += dt;
-    const tapPeriod = 0.58;
-    const totalDur = state.footTapDouble ? tapPeriod * 2 : tapPeriod;
+    const isPurple = isPurplePose();
+    const tapPeriod = isPurple
+      ? (state.pose === "purple_kneel" ? 1.85 : state.pose === "purple_sofa" ? 1.45 : 1.35)
+      : 0.58;
+    const totalDur = (!isPurple && state.footTapDouble) ? tapPeriod * 2 : tapPeriod;
     if (state.footTapAnimT >= totalDur) {
       state.footTapAnimT = -1;
     } else {
       const p = (state.footTapAnimT % tapPeriod) / tapPeriod;
-      // Smooth toe lift, crisp downward tap impact onto floor
-      const lift = p < 0.58 ? smoothstep(0, 0.58, p) : 1.0 - smoothstep(0.58, 0.88, p);
-      footTarget = Math.max(footTarget, lift * 0.95);
+      if (isPurple) {
+        // Silky bell-curve ease for barefoot toe-curl / arch-caress / languid stiletto sway
+        footTarget = Math.max(footTarget, Math.pow(Math.sin(Math.PI * p), 0.85) * 0.96);
+      } else {
+        // Smooth toe lift, crisp downward tap impact onto floor
+        const lift = p < 0.58 ? smoothstep(0, 0.58, p) : 1.0 - smoothstep(0.58, 0.88, p);
+        footTarget = Math.max(footTarget, lift * 0.95);
+      }
     }
   }
-  state.footTap += (footTarget - state.footTap) * (1 - Math.exp(-18 * dt));
+  state.footTap += (footTarget - state.footTap) * (1 - Math.exp((isPurplePose() ? -8.5 : -18) * dt));
 
   // 2nd-order Spring-Damper Physics driven by head velocity & gravity tilt
   const velX = (state.angleX - state.prevAngleX) / dt;
@@ -2704,7 +3478,8 @@ function frame() {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   if (loadedCount === TOTAL_TEXTURES) {
-    const baseScale = Math.min(h * 0.94, w * 1.48) * state.zoom;
+    const activeAsp = getActiveAspect();
+    const baseScale = Math.min(h * 0.94, w * (activeAsp > 0.65 ? 1.18 : 1.48)) * state.zoom;
     const offsetX = w * 0.5 + state.panX * baseScale;
     const offsetY = h * 0.52 + state.panY * baseScale;
     const ex = state.explode;
@@ -2712,6 +3487,66 @@ function frame() {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     const wireColor = isDark ? [0.78, 0.68, 0.77, 0.45] : [0.51, 0.36, 0.58, 0.42];
 
+    if (isPurplePose()) {
+      // Dedicated WebGL2 render pipeline for #08 Deep Purple Gown poses (NO OL glasses/head overlay!)
+      if (ex < 0.05) {
+        const shCol = isDark ? [0.06, 0.02, 0.04, 0.54] : [0.24, 0.17, 0.21, 0.20];
+        if (state.pose === "purple_sofa") {
+          drawFloorShadow(0.02, 0.405, 0.36, 0.036, [shCol[0], shCol[1], shCol[2], shCol[3] * 0.85], w, h, offsetX, offsetY, baseScale);
+        } else if (state.pose === "purple_kneel") {
+          drawFloorShadow(0.02, 0.415, 0.24, 0.032, shCol, w, h, offsetX, offsetY, baseScale);
+        } else if (state.pose === "purple_floor") {
+          drawFloorShadow(-0.20, 0.105, 0.06, 0.014, [shCol[0], shCol[1], shCol[2], shCol[3] * 0.70], w, h, offsetX, offsetY, baseScale);
+          drawFloorShadow(-0.02, 0.245, 0.22, 0.034, shCol, w, h, offsetX, offsetY, baseScale);
+        }
+      }
+
+      if (state.pose === "purple_sofa") {
+        updatePurpleSofaMeshes(ex);
+        drawTexturedMesh(purpleSofaBodyMesh, textures.purpleSofaBody, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleSofaFeetMesh, textures.purpleSofaFeet, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleSofaHeadMesh, textures.purpleSofaHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        if (ex > 0.02 || state.mouth > 0.03) {
+          const mAlpha = ex > 0.02 ? Math.max(smoothstep(0.03, 0.22, state.mouth), ex) : smoothstep(0.03, 0.22, state.mouth);
+          drawTexturedMesh(purpleSofaMouthMesh, textures.purpleSofaMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
+        }
+        if (state.showMesh) {
+          drawWireframe(purpleSofaBodyMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+          drawWireframe(purpleSofaFeetMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+          drawWireframe(purpleSofaHeadMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+        }
+      } else if (state.pose === "purple_kneel") {
+        updatePurpleKneelMesh(ex);
+        drawTexturedMesh(purpleKneelMesh, textures.purpleKneel, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleKneelHeadMesh, textures.purpleKneelHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        if (ex > 0.02 || state.mouth > 0.03) {
+          const mAlpha = ex > 0.02 ? Math.max(smoothstep(0.03, 0.22, state.mouth), ex) : smoothstep(0.03, 0.22, state.mouth);
+          drawTexturedMesh(purpleKneelMouthMesh, textures.purpleKneelMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
+        }
+        if (state.showMesh) {
+          drawWireframe(purpleKneelMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+          drawWireframe(purpleKneelHeadMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+        }
+      } else if (state.pose === "purple_floor") {
+        updatePurpleFloorMesh(ex);
+        drawTexturedMesh(purpleFloorMesh, textures.purpleFloor, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleFloorLegMesh, textures.purpleFloorLegFg, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleFloorHeadMesh, textures.purpleFloorHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        if (ex > 0.02 || state.mouth > 0.03) {
+          const mAlpha = ex > 0.02 ? Math.max(smoothstep(0.03, 0.22, state.mouth), ex) : smoothstep(0.03, 0.22, state.mouth);
+          drawTexturedMesh(purpleFloorMouthMesh, textures.purpleFloorMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
+        }
+        drawTexturedMesh(purpleFloorHandMesh, textures.purpleFloorHandFg, 1.0, w, h, offsetX, offsetY, baseScale);
+        if (state.showMesh) {
+          drawWireframe(purpleFloorMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+          drawWireframe(purpleFloorLegMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+          drawWireframe(purpleFloorHeadMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+          drawWireframe(purpleFloorHandMesh, wireColor, w, h, offsetX, offsetY, baseScale);
+        }
+      }
+
+      updateExplodeTagPositions(w, h, dpr, offsetX, offsetY, baseScale, ex);
+    } else {
     // Layer 0: Subtle Ground Contact Shadows (gives unmistakable 3D lift/tap depth for stiletto heels!)
     if (ex < 0.05) {
       const shCol = isDark ? [0.06, 0.02, 0.04, 0.58] : [0.24, 0.17, 0.21, 0.24];
@@ -2875,6 +3710,7 @@ function frame() {
     }
 
     updateExplodeTagPositions(w, h, dpr, offsetX, offsetY, baseScale, ex);
+    } // end OL poses branch
   }
 
   requestAnimationFrame(frame);
@@ -2928,7 +3764,19 @@ Promise.all([
   loadTexture("eyeRLash", PART_ASSETS.eyeRLash),
   loadTexture("glasses", PART_ASSETS.glasses),
   loadTexture("blink", PART_ASSETS.blink),
-  loadTexture("mouth", PART_ASSETS.mouth)
+  loadTexture("mouth", PART_ASSETS.mouth),
+  loadTexture("purpleSofaBody", PART_ASSETS.purpleSofaBody),
+  loadTexture("purpleSofaHead", PART_ASSETS.purpleSofaHead),
+  loadTexture("purpleSofaMouth", PART_ASSETS.purpleSofaMouth),
+  loadTexture("purpleSofaFeet", PART_ASSETS.purpleSofaFeet),
+  loadTexture("purpleKneel", PART_ASSETS.purpleKneel),
+  loadTexture("purpleKneelHead", PART_ASSETS.purpleKneelHead),
+  loadTexture("purpleKneelMouth", PART_ASSETS.purpleKneelMouth),
+  loadTexture("purpleFloor", PART_ASSETS.purpleFloor),
+  loadTexture("purpleFloorHead", PART_ASSETS.purpleFloorHead),
+  loadTexture("purpleFloorMouth", PART_ASSETS.purpleFloorMouth),
+  loadTexture("purpleFloorHandFg", PART_ASSETS.purpleFloorHandFg),
+  loadTexture("purpleFloorLegFg", PART_ASSETS.purpleFloorLegFg)
 ]).then(() => {
   requestAnimationFrame(frame);
 });
@@ -2942,6 +3790,8 @@ def main():
     import json
     manifest_path = PARTS_DIR / "head_v2" / "head_manifest.json"
     manifest_json = json.dumps(json.loads(manifest_path.read_text(encoding="utf-8")), ensure_ascii=False)
+    purple_manifest_path = PARTS_DIR / "purple_poses_manifest.json"
+    purple_manifest_json = json.dumps(json.loads(purple_manifest_path.read_text(encoding="utf-8")), ensure_ascii=False)
 
     html = HTML_TEMPLATE
     html = html.replace("__BODY_CROSSED_DATA_URI__", to_data_uri("body_arms_crossed.png"))
@@ -2960,7 +3810,20 @@ def main():
     html = html.replace("__GLASSES_DATA_URI__", to_data_uri("glasses.png"))
     html = html.replace("__BLINK_DATA_URI__", to_data_uri("eyes_closed_patch.png"))
     html = html.replace("__MOUTH_DATA_URI__", to_data_uri("mouth_open_patch.png"))
+    html = html.replace("__PURPLE_SOFA_BODY_DATA_URI__", to_data_uri("purple_sofa_body.png"))
+    html = html.replace("__PURPLE_SOFA_HEAD_DATA_URI__", to_data_uri("purple_sofa_head.png"))
+    html = html.replace("__PURPLE_SOFA_MOUTH_DATA_URI__", to_data_uri("purple_sofa_mouth.png"))
+    html = html.replace("__PURPLE_SOFA_FEET_DATA_URI__", to_data_uri("purple_sofa_feet_fg.png"))
+    html = html.replace("__PURPLE_KNEEL_DATA_URI__", to_data_uri("purple_kneel.png"))
+    html = html.replace("__PURPLE_KNEEL_HEAD_DATA_URI__", to_data_uri("purple_kneel_head.png"))
+    html = html.replace("__PURPLE_KNEEL_MOUTH_DATA_URI__", to_data_uri("purple_kneel_mouth.png"))
+    html = html.replace("__PURPLE_FLOOR_DATA_URI__", to_data_uri("purple_floor.png"))
+    html = html.replace("__PURPLE_FLOOR_HEAD_DATA_URI__", to_data_uri("purple_floor_head.png"))
+    html = html.replace("__PURPLE_FLOOR_MOUTH_DATA_URI__", to_data_uri("purple_floor_mouth.png"))
+    html = html.replace("__PURPLE_FLOOR_HAND_FG_DATA_URI__", to_data_uri("purple_floor_hand_fg.png"))
+    html = html.replace("__PURPLE_FLOOR_LEG_FG_DATA_URI__", to_data_uri("purple_floor_leg_fg.png"))
     html = html.replace("__HEAD_V2_MANIFEST_JSON__", manifest_json)
+    html = html.replace("__PURPLE_POSES_MANIFEST_JSON__", purple_manifest_json)
     with open(OUT_HTML, "w", encoding="utf-8") as f:
         f.write(html)
     size_kb = OUT_HTML.stat().st_size / 1024

@@ -167,7 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
         menu.addItem(.separator())
 
-        // 姿态子菜单（仅保留抱胸站姿与高管坐姿 + 定时自动切换）
+        // 姿态子菜单（OL 抱胸/坐姿 + 深紫礼服三姿 + 定时自动轮换）
         let poseMenuItem = NSMenuItem(title: "姿态", action: nil, keyEquivalent: "")
         let poseSub = NSMenu()
         for pose in CharacterPose.allCases {
@@ -298,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             scheduleNextPoseSwitch(after: 10.0)
             return
         }
-        state.pose = (state.pose == .crossed) ? .sitting : .crossed
+        state.pose = state.pose.nextPose()
         syncAllSettingsToWeb()
         updateHitTestAndPointer(forcePointerPush: true)
         refreshStatusMenu()
@@ -391,8 +391,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         lastPointerSent = mouse
         lastPointerFrame = frame
 
-        let headCenterX = state.pose == .sitting ? (frame.minX + frame.width * 0.677) : frame.midX
-        let headCenterY = frame.minY + frame.height * (state.pose == .sitting ? 0.76 : 0.83)
+        let headRatio = state.pose.headCenterRatio
+        let headCenterX = frame.minX + frame.width * headRatio.x
+        let headCenterY = frame.minY + frame.height * headRatio.y
         let scaleX = max(frame.width * 1.15, 420.0)
         let scaleY = max(frame.height * 0.75, 420.0)
 
@@ -412,7 +413,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             log("WebGL context lost")
         case "ready":
             webReady = true
-            log("WebGL stage ready (6 textures loaded, pose=\(state.pose.rawValue), autoPoseSwitch=\(state.autoPoseSwitch))")
+            let texCount = payload["textureCount"] as? Int ?? 27
+            log("WebGL stage ready (\(texCount) textures loaded, pose=\(state.pose.rawValue), autoPoseSwitch=\(state.autoPoseSwitch))")
             syncAllSettingsToWeb()
             updateHitTestAndPointer(forcePointerPush: true)
         case "hit":

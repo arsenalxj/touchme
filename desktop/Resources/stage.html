@@ -112,7 +112,76 @@
     eyeRLash: "/parts/eye_R_lash.png",
     glasses: "/parts/glasses.png",
     blink: "/parts/eyes_closed_patch.png",
-    mouth: "/parts/mouth_open_patch.png"
+    mouth: "/parts/mouth_open_patch.png",
+    purpleSofaBody: "/parts/purple_sofa_body.png",
+    purpleSofaHead: "/parts/purple_sofa_head.png",
+    purpleSofaMouth: "/parts/purple_sofa_mouth.png",
+    purpleSofaFeet: "/parts/purple_sofa_feet_fg.png",
+    purpleKneel: "/parts/purple_kneel.png",
+    purpleKneelHead: "/parts/purple_kneel_head.png",
+    purpleKneelMouth: "/parts/purple_kneel_mouth.png",
+    purpleFloor: "/parts/purple_floor.png",
+    purpleFloorHead: "/parts/purple_floor_head.png",
+    purpleFloorMouth: "/parts/purple_floor_mouth.png",
+    purpleFloorHandFg: "/parts/purple_floor_hand_fg.png",
+    purpleFloorLegFg: "/parts/purple_floor_leg_fg.png"
+  };
+
+  // Verified #08 Deep Purple Gown 3-pose manifest (from parts/purple_poses_manifest.json)
+  const PURPLE_POSES = {
+    purple_sofa: {
+      width: 900, height: 1200, aspect: 0.75,
+      head_uv_bounds: [0.0789, 0.14, 0.3644, 0.3767],
+      mouth_uv_bounds: [0.2044, 0.2683, 0.2789, 0.3167],
+      neck_uv: [0.254, 0.318], head_uv: [0.23, 0.255], face_uv: [0.232, 0.262],
+      face_rx: 0.048, face_ry: 0.056, head_tilt_rad: -0.326,
+      chin_v: 0.312, neck_bot_v: 0.348, head_min_u: 0.065, head_max_u: 0.345,
+      eye_L_uv: [0.195, 0.254], eye_R_uv: [0.258, 0.238],
+      mouth_uv: [0.2432, 0.29336], mouth_lip_top_dy: -0.00547,
+      mouth_rim_rx: 0.0157, mouth_rim_ry: 0.01212, jaw_drop_scale: 0.0046,
+      earring_L_uv: [0.186, 0.314], earring_R_uv: [0.292, 0.28],
+      hair_L_pivot_uv: [0.172, 0.24], hair_R_pivot_uv: [0.286, 0.224],
+      hair_L_uv: [0.145, 0.285], hair_R_uv: [0.312, 0.278],
+      bust_uv: [0.37, 0.415], hip_uv: [0.525, 0.545],
+      ankle_F_uv: [0.76, 0.655], toe_F_uv: [0.865, 0.71],
+      ankle_B_uv: [0.848, 0.638], toe_B_uv: [0.945, 0.7],
+      calf_pivot_uv: [0.68, 0.52]
+    },
+    purple_kneel: {
+      width: 756, height: 1344, aspect: 0.5625,
+      head_uv_bounds: [0.3161, 0.0848, 0.7288, 0.3304],
+      mouth_uv_bounds: [0.4431, 0.2121, 0.541, 0.2597],
+      neck_uv: [0.498, 0.274], head_uv: [0.515, 0.195], face_uv: [0.502, 0.204],
+      face_rx: 0.05, face_ry: 0.064, head_tilt_rad: 0.203,
+      chin_v: 0.265, neck_bot_v: 0.302, head_min_u: 0.33, head_max_u: 0.635,
+      eye_L_uv: [0.465, 0.185], eye_R_uv: [0.56, 0.196],
+      mouth_uv: [0.4909, 0.23691], mouth_lip_top_dy: -0.00687,
+      mouth_rim_rx: 0.0159, mouth_rim_ry: 0.013, jaw_drop_scale: 0.0048,
+      earring_L_uv: [0.432, 0.246], earring_R_uv: [0.582, 0.264],
+      hair_L_pivot_uv: [0.422, 0.178], hair_R_pivot_uv: [0.596, 0.188],
+      hair_L_uv: [0.388, 0.235], hair_R_uv: [0.628, 0.23],
+      bust_uv: [0.42, 0.42], waist_uv: [0.46, 0.545], hip_uv: [0.625, 0.64],
+      arm_up_uv: [0.78, 0.21], arm_collar_uv: [0.335, 0.312], foot_uv: [0.835, 0.845]
+    },
+    purple_floor: {
+      width: 756, height: 1344, aspect: 0.5625,
+      head_uv_bounds: [0.1653, 0.0975, 0.4947, 0.3088],
+      mouth_uv_bounds: [0.3095, 0.2173, 0.3981, 0.2597],
+      hand_uv_bounds: [0.415, 0.224, 0.56, 0.315],
+      leg_fg_uv_bounds: [0.3413, 0.5781, 0.9762, 0.9368],
+      neck_uv: [0.351, 0.268], head_uv: [0.355, 0.195], face_uv: [0.358, 0.21],
+      face_rx: 0.045, face_ry: 0.056, head_tilt_rad: 0.24,
+      chin_v: 0.26, neck_bot_v: 0.294, head_min_u: 0.19, head_max_u: 0.435,
+      eye_L_uv: [0.328, 0.194], eye_R_uv: [0.408, 0.205],
+      mouth_uv: [0.35414, 0.23867], mouth_lip_top_dy: -0.00535,
+      mouth_rim_rx: 0.01384, mouth_rim_ry: 0.01092, jaw_drop_scale: 0.0046,
+      earring_L_uv: [0.281, 0.238], earring_R_uv: [0.412, 0.252],
+      hair_L_pivot_uv: [0.278, 0.185], hair_R_pivot_uv: [0.425, 0.198],
+      hair_L_uv: [0.238, 0.228], hair_R_uv: [0.438, 0.205],
+      bust_uv: [0.34, 0.375], hip_uv: [0.54, 0.52],
+      support_hand_uv: [0.12, 0.595], arm_collar_uv: [0.47, 0.25],
+      knee_fg_uv: [0.426, 0.631], ankle_fg_uv: [0.823, 0.817], heel_fg_uv: [0.884, 0.865]
+    }
   };
 
   // Verified 0px Head v2 tight-cropped UV bounds (from parts/head_v2/head_manifest.json)
@@ -274,6 +343,9 @@
   let texProg, shadowProg, texLoc, shadowLoc;
   let bodyMesh, sittingBodyMesh, sittingLegMesh, headMesh, mouthMesh, shadowQuad;
   let eyeLScleraMesh, eyeRScleraMesh, eyeLIrisMesh, eyeRIrisMesh, eyeLGlossMesh, eyeRGlossMesh, eyeLLashMesh, eyeRLashMesh, glassesMesh;
+  let purpleSofaBodyMesh, purpleSofaHeadMesh, purpleSofaMouthMesh, purpleSofaFeetMesh;
+  let purpleKneelMesh, purpleKneelHeadMesh, purpleKneelMouthMesh;
+  let purpleFloorMesh, purpleFloorLegMesh, purpleFloorHeadMesh, purpleFloorMouthMesh, purpleFloorHandMesh;
   const textures = {};
   let generation = 0;
   let frameRequest;
@@ -321,6 +393,27 @@
       eyeLLashMesh   = buildSubPartGrid(14, 10, HEAD_V2.parts.eye_L_lash.uv_bounds);
       eyeRLashMesh   = buildSubPartGrid(14, 10, HEAD_V2.parts.eye_R_lash.uv_bounds);
       glassesMesh    = buildSubPartGrid(20, 10, HEAD_V2.parts.glasses.uv_bounds);
+
+      const bSH = PURPLE_POSES.purple_sofa.head_uv_bounds;
+      const bSM = PURPLE_POSES.purple_sofa.mouth_uv_bounds;
+      const bKH = PURPLE_POSES.purple_kneel.head_uv_bounds;
+      const bKM = PURPLE_POSES.purple_kneel.mouth_uv_bounds;
+      const bFH = PURPLE_POSES.purple_floor.head_uv_bounds;
+      const bFM = PURPLE_POSES.purple_floor.mouth_uv_bounds;
+      const bFHand = PURPLE_POSES.purple_floor.hand_uv_bounds;
+      const bFLeg = PURPLE_POSES.purple_floor.leg_fg_uv_bounds;
+      purpleSofaBodyMesh = buildGrid(58, 72, 0.02, 0.99, 0.24, 0.94);
+      purpleSofaHeadMesh = buildGrid(52, 58, bSH[0], bSH[2], bSH[1], bSH[3]);
+      purpleSofaMouthMesh = buildGrid(28, 22, bSM[0], bSM[2], bSM[1], bSM[3]);
+      purpleSofaFeetMesh = buildGrid(32, 32, 0.68, 0.985, 0.49, 0.75);
+      purpleKneelMesh = buildGrid(54, 76, 0.07, 0.96, 0.14, 0.95);
+      purpleKneelHeadMesh = buildGrid(52, 58, bKH[0], bKH[2], bKH[1], bKH[3]);
+      purpleKneelMouthMesh = buildGrid(28, 22, bKM[0], bKM[2], bKM[1], bKM[3]);
+      purpleFloorMesh = buildGrid(54, 76, 0.02, 0.98, 0.20, 0.94);
+      purpleFloorLegMesh = buildGrid(32, 36, bFLeg[0], bFLeg[2], bFLeg[1], bFLeg[3]);
+      purpleFloorHeadMesh = buildGrid(52, 58, bFH[0], bFH[2], bFH[1], bFH[3]);
+      purpleFloorMouthMesh = buildGrid(28, 22, bFM[0], bFM[2], bFM[1], bFM[3]);
+      purpleFloorHandMesh = buildGrid(24, 24, bFHand[0], bFHand[2], bFHand[1], bFHand[3]);
 
       await Promise.all(Object.entries(PART_ASSETS).map(([key, url]) => loadTexture(key, url, current)));
       if (generation === current && !gl.isContextLost()) {
@@ -560,6 +653,493 @@
     const neckBendX = Math.sin(az * 0.22) * 0.042 + ax * 0.0020;
     const neckBendY = -br * 0.0022 + Math.max(0, ay) * 0.0022;
     return { x: neckBendX, y: neckBendY, neckBendX };
+  }
+
+  function isPurplePose(pose = state.pose) {
+    return pose === "purple_sofa" || pose === "purple_kneel" || pose === "purple_floor";
+  }
+
+  function getActiveAspect(pose = state.pose) {
+    return pose === "purple_sofa" ? PURPLE_POSES.purple_sofa.aspect : ASPECT;
+  }
+
+  function evalPurpleNeckDelta(ax, ay, az, br) {
+    const axN = Math.max(-1.0, Math.min(1.0, ax / 30.0));
+    const ayN = Math.max(-1.0, Math.min(1.0, ay / 30.0));
+    const azRad = az * (Math.PI / 180.0);
+    const neckBendX = Math.sin(azRad * 0.18) * 0.028 + axN * 0.0018;
+    const neckBendY = Math.max(-0.0012, ayN * 0.0022) - br * 0.0022;
+    return { x: neckBendX, y: neckBendY };
+  }
+
+  function updatePurpleHeadMesh(mesh, cfg, opts) {
+    const {
+      ax, ay, az, br, hx, hTipX, hy, breezeL, breezeR, blink, mouth, mouthForm, gazeX, gazeY,
+      maxRightHairOut = 0.110, maxRightHairIn = 0.048, rollZDeg = 7.2, rollXDeg = 1.4,
+      isMouthPatch = false
+    } = opts;
+    const aspect = cfg.aspect;
+    const axN = Math.max(-1.0, Math.min(1.0, ax / 30.0));
+    const ayN = Math.max(-1.0, Math.min(1.0, ay / 30.0));
+    const azN = Math.max(-1.0, Math.min(1.0, az / 20.0));
+    const neckFK = evalPurpleNeckDelta(ax, ay, az, br);
+
+    const nu = cfg.neck_uv[0], nv = cfg.neck_uv[1];
+    const fu = cfg.face_uv[0], fv = cfg.face_uv[1];
+    const mu = cfg.mouth_uv[0], mv = cfg.mouth_uv[1];
+    const mLipTop = cfg.mouth_lip_top_dy || -0.0032;
+    const jawDropScale = cfg.jaw_drop_scale || 0.0046;
+    const tilt = cfg.head_tilt_rad || 0.0;
+    const cT = Math.cos(tilt), sT = Math.sin(tilt);
+
+    const pxN = (nu - 0.5) * aspect;
+    const pyN = nv - 0.5;
+    const rot = (azN * rollZDeg + axN * rollXDeg) * Math.PI / 180.0;
+    const cr = Math.cos(rot), sr = Math.sin(rot);
+
+    const pLx = (cfg.hair_L_pivot_uv[0] - 0.5) * aspect;
+    const pLy = cfg.hair_L_pivot_uv[1] - 0.5;
+    const pRx = (cfg.hair_R_pivot_uv[0] - 0.5) * aspect;
+    const pRy = cfg.hair_R_pivot_uv[1] - 0.5;
+
+    const softClampAsym = (val, negLim, posLim) => {
+      if (val >= 0) return posLim * Math.tanh(val / Math.max(0.0005, posLim));
+      return -negLim * Math.tanh(-val / Math.max(0.0005, negLim));
+    };
+
+    const angMidL = softClampAsym(hx * 0.085 + breezeL * 0.018, 0.110, 0.045);
+    const angTipL = softClampAsym(hTipX * 0.105 + breezeL * 0.024, 0.138, 0.055);
+    const angMidR = softClampAsym(hx * 0.085 + breezeR * 0.018, maxRightHairIn, maxRightHairOut);
+    const angTipR = softClampAsym(hTipX * 0.105 + breezeR * 0.024, maxRightHairIn * 1.15, maxRightHairOut * 1.22);
+
+    const uv = mesh.baseUV;
+    const pos = mesh.posArr;
+    const eyes = [cfg.eye_L_uv, cfg.eye_R_uv];
+
+    for (let i = 0; i < mesh.numVerts; i++) {
+      const u = uv[i * 2], v = uv[i * 2 + 1];
+      let x = (u - 0.5) * aspect;
+      let y = v - 0.5;
+
+      const dxF = (u - fu) * aspect;
+      const dyF = v - fv;
+      const lx = dxF * cT + dyF * sT;
+      const ly = -dxF * sT + dyF * cT;
+
+      const mdx = (u - mu) * aspect;
+      const mdy = v - mv;
+      const mlx = mdx * cT + mdy * sT;
+      const mly = -mdx * sT + mdy * cT;
+
+      const faceR = Math.hypot(lx / cfg.face_rx, ly / cfg.face_ry);
+      const inFace = 1.0 - smoothstep(0.86, 1.15, faceR);
+      const outsideFace = 1.0 - inFace;
+
+      // Zero-Overlap Outer-Rim-Locked Anatomical Mouth & Lower-Jaw Hinge
+      const jawHoriz = Math.exp(-0.5 * Math.pow(mlx / (cfg.face_rx * 0.88), 2));
+      const jawVert = smoothstep(0.003, 0.011, mly) * smoothstep(0.044, 0.024, mly);
+      const jawW = jawHoriz * jawVert;
+      let headDMly = mouth * jawDropScale * jawW;
+
+      const closedAmt = 1.0 - smoothstep(0.0, 0.14, mouth);
+      const upperPressW = Math.exp(-0.5 * (Math.pow(mlx / 0.014, 2) + Math.pow((mly + 0.0025) / 0.0030, 2)));
+      const lowerPressW = Math.exp(-0.5 * (Math.pow(mlx / 0.014, 2) + Math.pow((mly - 0.0032) / 0.0035, 2)));
+      headDMly += closedAmt * (0.0007 * upperPressW - 0.0009 * lowerPressW);
+
+      const cheekW = Math.exp(-0.5 * (Math.pow(mlx / (cfg.face_rx * 0.72), 2) + Math.pow((mly - 0.003) / 0.016, 2)));
+      const headDMlx = mlx * (mouthForm * 0.065 * mouth * cheekW - mouth * 0.022 * jawW);
+
+      if (isMouthPatch) {
+        const rimRx = cfg.mouth_rim_rx || 0.028;
+        const rimRy = cfg.mouth_rim_ry || 0.018;
+        const rRim = Math.hypot(mlx / rimRx, mly / rimRy);
+        const innerW = 1.0 - smoothstep(0.72, 1.02, rRim);
+
+        const openScaleY = 0.56 + mouth * 0.58;
+        const widthScaleX = 1.0 + mouthForm * 0.14 * Math.min(1.0, mouth * 1.35);
+        const lipDMlx = mlx * (widthScaleX - 1.0);
+        let lipDMly;
+        if (mly >= mLipTop) {
+          lipDMly = (mLipTop + (mly - mLipTop) * openScaleY) - mly;
+        } else {
+          lipDMly = (mLipTop + (mly - mLipTop) * (0.97 + mouth * 0.05) - mouth * 0.0005) - mly;
+        }
+
+        const dMlx = headDMlx * (1.0 - innerW) + lipDMlx * innerW;
+        const dMly = headDMly * (1.0 - innerW) + lipDMly * innerW;
+        x += dMlx * cT - dMly * sT;
+        y += dMlx * sT + dMly * cT;
+      } else {
+        x += headDMlx * cT - headDMly * sT;
+        y += headDMlx * sT + headDMly * cT;
+      }
+
+      const innerFaceW = Math.exp(-0.5 * (Math.pow(lx / (cfg.face_rx * 0.50), 2) + Math.pow((ly + 0.004) / (cfg.face_ry * 0.44), 2)))
+        * (1.0 - smoothstep(0.55, 0.88, faceR));
+      if (innerFaceW > 0.001) {
+        const pLxOff = axN * 0.0044 * innerFaceW;
+        const pLyOff = ayN * 0.0034 * innerFaceW;
+        x += pLxOff * cT - pLyOff * sT;
+        y += pLxOff * sT + pLyOff * cT;
+      }
+
+      if (!isMouthPatch) {
+        for (let e = 0; e < 2; e++) {
+          const eu = eyes[e][0], ev = eyes[e][1];
+          const edx = (u - eu) * aspect, edy = v - ev;
+          const elx = edx * cT + edy * sT;
+          const ely = -edx * sT + edy * cT;
+          const eyeW = Math.exp(-0.5 * (Math.pow(elx / 0.014, 2) + Math.pow(ely / 0.0075, 2)));
+          if (eyeW > 0.001) {
+            let dlx = gazeX * 0.0018 * eyeW;
+            let dly = gazeY * 0.0011 * eyeW;
+            if (blink > 0.005) {
+              const lidBand = smoothstep(0.003, -0.009, ely) * Math.exp(-0.5 * (Math.pow(elx / 0.016, 2) + Math.pow((ely + 0.004) / 0.007, 2)));
+              const lowerLid = smoothstep(-0.002, 0.008, ely) * Math.exp(-0.5 * (Math.pow(elx / 0.014, 2) + Math.pow((ely - 0.004) / 0.0055, 2)));
+              dly += blink * (0.0058 * lidBand - 0.0012 * lowerLid);
+            }
+            x += dlx * cT - dly * sT;
+            y += dlx * sT + dly * cT;
+          }
+        }
+
+        if (outsideFace > 0.001) {
+          const midFall = smoothstep(-0.020, 0.045, ly);
+          const tipFall = smoothstep(0.015, 0.080, ly);
+          if (midFall > 0.001) {
+            const leftBand = smoothstep(-cfg.face_rx * 0.35, -cfg.face_rx * 1.02, lx) * outsideFace;
+            const rightBand = smoothstep(cfg.face_rx * 0.35, cfg.face_rx * 1.02, lx) * outsideFace;
+
+            if (leftBand > 0.001) {
+              const theta = leftBand * (angMidL * midFall * 0.55 + angTipL * tipFall * 0.45);
+              const cA = Math.cos(theta), sA = Math.sin(theta);
+              const dxH = x - pLx, dyH = y - pLy;
+              x = pLx + dxH * cA + dyH * sA;
+              y = pLy - dxH * sA + dyH * cA;
+              y += hy * 0.0032 * leftBand * tipFall;
+            }
+            if (rightBand > 0.001) {
+              const theta = rightBand * (angMidR * midFall * 0.55 + angTipR * tipFall * 0.45);
+              const cA = Math.cos(theta), sA = Math.sin(theta);
+              const dxH = x - pRx, dyH = y - pRy;
+              x = pRx + dxH * cA + dyH * sA;
+              y = pRy - dxH * sA + dyH * cA;
+              y += hy * 0.0032 * rightBand * tipFall;
+            }
+          }
+        }
+      }
+
+      const dxR = x - pxN, dyR = y - pyN;
+      x = pxN + dxR * cr - dyR * sr;
+      y = pyN + dxR * sr + dyR * cr;
+
+      x += neckFK.x;
+      y += neckFK.y;
+
+      pos[i * 2] = x;
+      pos[i * 2 + 1] = y;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+  }
+
+  function evalPurpleHeadOpts(brExtra = 0, extra = {}) {
+    const ph = state.hairBreezePhase || 0;
+    const breezeAmp = state.autoIdle ? state.physicsScale : 0;
+    return {
+      ax: state.angleX, ay: state.angleY, az: state.angleZ,
+      br: state.breath + brExtra,
+      hx: state.hairX * state.physicsScale,
+      hTipX: state.hairTipX * state.physicsScale,
+      hy: state.hairY * state.physicsScale,
+      breezeL: (Math.sin(ph * 1.15) * 0.65 + Math.sin(ph * 2.1 + 0.7) * 0.35) * breezeAmp,
+      breezeR: (Math.sin(ph * 1.15 + 1.15) * 0.65 + Math.sin(ph * 2.1 + 1.9) * 0.35) * breezeAmp,
+      blink: state.blink, mouth: state.mouth, mouthForm: state.mouthForm,
+      gazeX: state.gazeX, gazeY: state.gazeY,
+      ...extra
+    };
+  }
+
+  function updatePurpleSofaMeshes() {
+    const cfg = PURPLE_POSES.purple_sofa;
+    const asp = cfg.aspect;
+    const br = state.breath;
+    const bY = state.bustY * state.physicsScale;
+    const bX = state.bustX * state.physicsScale;
+    const hipP = state.hipRecoil * state.physicsScale;
+    const calfP = state.calfSway * state.physicsScale;
+    const headOpts = evalPurpleHeadOpts(0, { maxRightHairOut: 0.110, rollZDeg: 7.4, rollXDeg: 1.4 });
+    const neckFK = evalPurpleNeckDelta(headOpts.ax, headOpts.ay, headOpts.az, headOpts.br);
+
+    const uv = purpleSofaBodyMesh.baseUV;
+    const pos = purpleSofaBodyMesh.posArr;
+    for (let i = 0; i < purpleSofaBodyMesh.numVerts; i++) {
+      const u = uv[i * 2], v = uv[i * 2 + 1];
+      let x = (u - 0.5) * asp;
+      let y = v - 0.5;
+
+      const neckCol = Math.exp(-0.5 * Math.pow((u - cfg.neck_uv[0]) / 0.052, 2));
+      const neckGrad = neckCol * smoothstep(cfg.neck_bot_v + 0.006, cfg.neck_uv[1] - 0.012, v);
+      x += neckFK.x * neckGrad;
+      y += neckFK.y * neckGrad;
+
+      const bustW = gaussian(u - cfg.bust_uv[0], v - cfg.bust_uv[1], 0.095, 0.064) * smoothstep(0.340, 0.375, v);
+      y -= br * 0.0062 * bustW;
+      x += (u - cfg.bust_uv[0]) * asp * br * 0.028 * bustW;
+      x += bX * 0.015 * bustW + (u - cfg.bust_uv[0]) * asp * (-bY * 0.16) * bustW;
+      y += bY * 0.022 * bustW;
+
+      const thighW = gaussian(u - cfg.hip_uv[0], v - cfg.hip_uv[1], 0.115, 0.090) * smoothstep(0.68, 0.56, u);
+      x += hipP * 0.008 * thighW;
+      y -= (br * 0.0024 + Math.abs(hipP) * 0.004) * thighW;
+
+      const kneeW = gaussian(u - 0.585, v - 0.435, 0.085, 0.065);
+      y -= calfP * 0.005 * kneeW;
+
+      pos[i * 2] = x;
+      pos[i * 2 + 1] = y;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, purpleSofaBodyMesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+
+    const act = state.footTap;
+    const idleSway = state.autoIdle ? Math.sin(state.danglePhase * 1.15) * 0.18 * state.physicsScale : 0;
+    const fCurl = act + idleSway + calfP * 0.45;
+    const bCurl = act * 0.82 + (state.autoIdle ? Math.sin(state.danglePhase * 1.15 - 0.55) * 0.16 * state.physicsScale : 0) + calfP * 0.30;
+
+    const fuv = purpleSofaFeetMesh.baseUV;
+    const fpos = purpleSofaFeetMesh.posArr;
+    for (let i = 0; i < purpleSofaFeetMesh.numVerts; i++) {
+      const u = fuv[i * 2], v = fuv[i * 2 + 1];
+      let x = (u - 0.5) * asp;
+      let y = v - 0.5;
+
+      const cutV = 0.590 - 0.58 * (u - 0.690);
+      const seamW = smoothstep(0.015, 0.085, v - cutV);
+
+      if (seamW > 0.001) {
+        const isBack = smoothstep(0.835, 0.875, u) * smoothstep(0.715, 0.655, v);
+        const isFront = 1.0 - isBack;
+
+        if (isFront > 0.01) {
+          const ax = (cfg.ankle_F_uv[0] - 0.5) * asp;
+          const ay = cfg.ankle_F_uv[1] - 0.5;
+          const ang = -fCurl * 0.085 * seamW * isFront;
+          const c = Math.cos(ang), s = Math.sin(ang);
+          const dx = x - ax, dy = y - ay;
+          x = ax + dx * c - dy * s;
+          y = ay + dx * s + dy * c;
+          const toeW = gaussian(u - cfg.toe_F_uv[0], v - cfg.toe_F_uv[1], 0.045, 0.030) * seamW * isFront;
+          y -= fCurl * 0.0085 * toeW;
+          x -= fCurl * 0.0040 * toeW;
+        }
+
+        if (isBack > 0.01) {
+          const ax = (cfg.ankle_B_uv[0] - 0.5) * asp;
+          const ay = cfg.ankle_B_uv[1] - 0.5;
+          const ang = -bCurl * 0.075 * seamW * isBack;
+          const c = Math.cos(ang), s = Math.sin(ang);
+          const dx = x - ax, dy = y - ay;
+          x = ax + dx * c - dy * s;
+          y = ay + dx * s + dy * c;
+          const toeW = gaussian(u - cfg.toe_B_uv[0], v - cfg.toe_B_uv[1], 0.045, 0.030) * seamW * isBack;
+          y -= bCurl * 0.0075 * toeW;
+          x -= bCurl * 0.0035 * toeW;
+        }
+      }
+
+      fpos[i * 2] = x;
+      fpos[i * 2 + 1] = y;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, purpleSofaFeetMesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, fpos);
+
+    updatePurpleHeadMesh(purpleSofaHeadMesh, cfg, headOpts);
+    if (state.mouth > 0.03) {
+      updatePurpleHeadMesh(purpleSofaMouthMesh, cfg, { ...headOpts, isMouthPatch: true });
+    }
+  }
+
+  function updatePurpleKneelMesh() {
+    const cfg = PURPLE_POSES.purple_kneel;
+    const asp = cfg.aspect;
+    const br = state.breath;
+    const act = state.footTap;
+    const bY = state.bustY * state.physicsScale;
+    const bX = state.bustX * state.physicsScale;
+    const hipP = state.hipRecoil * state.physicsScale;
+    const calfP = state.calfSway * state.physicsScale;
+    const idleArch = state.autoIdle ? Math.sin(state.danglePhase * 0.95) * 0.14 * state.physicsScale : 0;
+    const headOpts = evalPurpleHeadOpts(act * 0.55, { maxRightHairOut: 0.085, maxRightHairIn: 0.036, rollZDeg: 5.6, rollXDeg: 1.2 });
+    const neckFK = evalPurpleNeckDelta(headOpts.ax, headOpts.ay, headOpts.az, headOpts.br);
+
+    const uv = purpleKneelMesh.baseUV;
+    const pos = purpleKneelMesh.posArr;
+    for (let i = 0; i < purpleKneelMesh.numVerts; i++) {
+      const u = uv[i * 2], v = uv[i * 2 + 1];
+      let x = (u - 0.5) * asp;
+      let y = v - 0.5;
+
+      const neckCol = Math.exp(-0.5 * Math.pow((u - cfg.neck_uv[0]) / 0.062, 2));
+      const neckGrad = neckCol * smoothstep(cfg.neck_bot_v + 0.006, cfg.neck_uv[1] - 0.014, v);
+      x += neckFK.x * neckGrad;
+      y += neckFK.y * neckGrad;
+
+      const kneeAnchor = 1.0 - smoothstep(0.83, 0.90, v) * smoothstep(0.75, 0.64, u);
+
+      const bustW = gaussian(u - cfg.bust_uv[0], v - cfg.bust_uv[1], 0.165, 0.084) * smoothstep(0.288, 0.325, v);
+      const swell = br + act * 0.95 + idleArch * 0.35;
+      y -= swell * 0.0085 * bustW;
+      x -= swell * 0.0055 * bustW;
+      x += (u - cfg.bust_uv[0]) * asp * swell * 0.032 * bustW;
+      x += bX * 0.016 * bustW + (u - cfg.bust_uv[0]) * asp * (-bY * 0.18) * bustW;
+      y += bY * 0.024 * bustW;
+
+      const hipW = gaussian(u - cfg.hip_uv[0], v - cfg.hip_uv[1], 0.155, 0.115) * kneeAnchor;
+      x += (swell * 0.0045 + hipP * 0.010) * hipW;
+      y -= Math.abs(hipP) * 0.0045 * hipW;
+
+      const armUpW = gaussian(u - cfg.arm_up_uv[0], v - cfg.arm_up_uv[1], 0.120, 0.110) * smoothstep(0.615, 0.680, u);
+      if (armUpW > 0.001) {
+        const aLift = (act * 0.011 + br * 0.004 + idleArch * 0.003);
+        y -= aLift * armUpW;
+        x += aLift * 0.55 * armUpW;
+      }
+
+      const armColW = gaussian(u - cfg.arm_collar_uv[0], v - cfg.arm_collar_uv[1], 0.090, 0.070) * smoothstep(0.285, 0.308, v);
+      y -= (act * 0.006 + br * 0.0035) * armColW;
+      x += act * 0.004 * armColW;
+
+      const footW = gaussian(u - cfg.foot_uv[0], v - cfg.foot_uv[1], 0.095, 0.048) * smoothstep(0.71, 0.78, u);
+      if (footW > 0.001) {
+        const fPulse = act * 0.75 + calfP * 0.45 + idleArch * 0.25;
+        y -= fPulse * 0.008 * footW;
+        x -= fPulse * 0.004 * footW;
+      }
+
+      pos[i * 2] = x;
+      pos[i * 2 + 1] = y;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, purpleKneelMesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+
+    updatePurpleHeadMesh(purpleKneelHeadMesh, cfg, headOpts);
+    if (state.mouth > 0.03) {
+      updatePurpleHeadMesh(purpleKneelMouthMesh, cfg, { ...headOpts, isMouthPatch: true });
+    }
+  }
+
+  function updatePurpleFloorMesh() {
+    const cfg = PURPLE_POSES.purple_floor;
+    const asp = cfg.aspect;
+    const br = state.breath;
+    const act = state.footTap;
+    const bY = state.bustY * state.physicsScale;
+    const bX = state.bustX * state.physicsScale;
+    const hipP = state.hipRecoil * state.physicsScale;
+    const calfP = state.calfSway * state.physicsScale;
+    const idleSway = state.autoIdle ? Math.sin(state.danglePhase * 1.25) * 0.032 * state.physicsScale : 0;
+    const headOpts = evalPurpleHeadOpts(0, { maxRightHairOut: 0.055, maxRightHairIn: 0.032, rollZDeg: 5.6, rollXDeg: 1.2 });
+    const neckFK = evalPurpleNeckDelta(headOpts.ax, headOpts.ay, headOpts.az, headOpts.br);
+
+    const kneeX = (cfg.knee_fg_uv[0] - 0.5) * asp;
+    const kneeY = cfg.knee_fg_uv[1] - 0.5;
+    const ankX = (cfg.ankle_fg_uv[0] - 0.5) * asp;
+    const ankY = cfg.ankle_fg_uv[1] - 0.5;
+    const heelAngle = -(idleSway + act * 0.115 + calfP * 0.062);
+    const ankleFlick = -(act * 0.032 + calfP * 0.018);
+
+    const evalCollarArmDelta = (u, v) => {
+      const w = gaussian(u - cfg.arm_collar_uv[0], v - cfg.arm_collar_uv[1], 0.100, 0.085) * smoothstep(0.415, 0.455, u);
+      return [-act * 0.0032 * w, -(act * 0.0058 + br * 0.0028) * w];
+    };
+
+    const uv = purpleFloorMesh.baseUV;
+    const pos = purpleFloorMesh.posArr;
+    for (let i = 0; i < purpleFloorMesh.numVerts; i++) {
+      const u = uv[i * 2], v = uv[i * 2 + 1];
+      let x = (u - 0.5) * asp;
+      let y = v - 0.5;
+
+      const palmPin = 1.0 - smoothstep(0.18, 0.06, Math.hypot(u - cfg.support_hand_uv[0], v - cfg.support_hand_uv[1]));
+
+      const neckCol = Math.exp(-0.5 * Math.pow((u - cfg.neck_uv[0]) / 0.056, 2));
+      const neckGrad = neckCol * smoothstep(cfg.neck_bot_v + 0.006, cfg.neck_uv[1] - 0.012, v);
+      x += neckFK.x * neckGrad;
+      y += neckFK.y * neckGrad;
+
+      const bustW = gaussian(u - cfg.bust_uv[0], v - cfg.bust_uv[1], 0.145, 0.080) * palmPin * smoothstep(0.282, 0.318, v);
+      y -= br * 0.0072 * bustW;
+      x += (u - cfg.bust_uv[0]) * asp * br * 0.028 * bustW;
+      x += bX * 0.015 * bustW + (u - cfg.bust_uv[0]) * asp * (-bY * 0.17) * bustW;
+      y += bY * 0.023 * bustW;
+
+      const [adx, ady] = evalCollarArmDelta(u, v);
+      x += adx; y += ady;
+
+      const hipW = gaussian(u - cfg.hip_uv[0], v - cfg.hip_uv[1], 0.155, 0.105) * palmPin;
+      x += hipP * 0.0085 * hipW;
+      y -= Math.abs(hipP) * 0.0045 * hipW;
+
+      pos[i * 2] = x;
+      pos[i * 2 + 1] = y;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, purpleFloorMesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+
+    const kneePalmPin = 1.0 - smoothstep(0.18, 0.06, Math.hypot(cfg.knee_fg_uv[0] - cfg.support_hand_uv[0], cfg.knee_fg_uv[1] - cfg.support_hand_uv[1]));
+    const kneeHipW = gaussian(cfg.knee_fg_uv[0] - cfg.hip_uv[0], cfg.knee_fg_uv[1] - cfg.hip_uv[1], 0.155, 0.105) * kneePalmPin;
+    const kneeShiftX = hipP * 0.0085 * kneeHipW;
+    const kneeShiftY = -Math.abs(hipP) * 0.0045 * kneeHipW;
+
+    const luv = purpleFloorLegMesh.baseUV;
+    const lpos = purpleFloorLegMesh.posArr;
+    for (let i = 0; i < purpleFloorLegMesh.numVerts; i++) {
+      const u = luv[i * 2], v = luv[i * 2 + 1];
+      let x = (u - 0.5) * asp;
+      let y = v - 0.5;
+
+      const sShin = (x - kneeX) * 0.768 + (y - kneeY) * 0.640;
+      const kneeW = smoothstep(-0.010, 0.020, sShin);
+
+      if (kneeW > 0.001) {
+        const shoeW = smoothstep(0.79, 0.84, v) * kneeW;
+        if (shoeW > 0.001) {
+          const aT = ankleFlick * shoeW;
+          const cA = Math.cos(aT), sA = Math.sin(aT);
+          const dxA = x - ankX, dyA = y - ankY;
+          x = ankX + dxA * cA - dyA * sA;
+          y = ankY + dxA * sA + dyA * cA;
+        }
+        const theta = heelAngle * kneeW;
+        const cK = Math.cos(theta), sK = Math.sin(theta);
+        const dxK = x - kneeX, dyK = y - kneeY;
+        x = kneeX + dxK * cK - dyK * sK;
+        y = kneeY + dxK * sK + dyK * cK;
+      }
+
+      lpos[i * 2] = x + kneeShiftX;
+      lpos[i * 2 + 1] = y + kneeShiftY;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, purpleFloorLegMesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, lpos);
+
+    updatePurpleHeadMesh(purpleFloorHeadMesh, cfg, headOpts);
+    if (state.mouth > 0.03) {
+      updatePurpleHeadMesh(purpleFloorMouthMesh, cfg, { ...headOpts, isMouthPatch: true });
+    }
+
+    const huv = purpleFloorHandMesh.baseUV;
+    const hpos = purpleFloorHandMesh.posArr;
+    for (let i = 0; i < purpleFloorHandMesh.numVerts; i++) {
+      const u = huv[i * 2], v = huv[i * 2 + 1];
+      const [adx, ady] = evalCollarArmDelta(u, v);
+      hpos[i * 2] = (u - 0.5) * asp + adx;
+      hpos[i * 2 + 1] = (v - 0.5) + ady;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, purpleFloorHandMesh.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, hpos);
   }
 
   function updateBodyMesh() {
@@ -1166,7 +1746,17 @@
     "别碰鞋跟，踩到你手我可不负责。",
     "怎么，连我的高跟鞋都不放过？真是拿你没办法。"
   ];
-  const lineCursor = { head: 0, bust: 0, thigh: 0, calf: 0, foot: 0 };
+  const BAREFOOT_LINES = [
+    "嗯……黑丝脚尖你也敢碰？手挺不老实啊。",
+    "别乱挠脚心……小心我一脚蹬你脸上。",
+    "呵，脱了高跟鞋就这么让你移不开眼吗？"
+  ];
+  const SILVER_HEEL_LINES = [
+    "这双银黑细高跟可比公司那双还尖，碰坏了你赔？",
+    "嗯？盯着我晃鞋尖看这么久，魂都要勾走了吧。",
+    "手放乖点……再乱碰鞋跟，今晚别想早走。"
+  ];
+  const lineCursor = { head: 0, bust: 0, thigh: 0, calf: 0, foot: 0, barefoot: 0, silverHeel: 0 };
   const zoneLines = { head: HEAD_LINES, bust: SCOLD_LINES, thigh: THIGH_LINES, calf: CALF_LINES, foot: FOOT_LINES };
 
   function nextLine(bucket, list) {
@@ -1249,7 +1839,17 @@
   }
 
   function triggerZoneReaction(zone) {
-    speakLine(nextLine(zone, zoneLines[zone]));
+    if (zone === "foot") {
+      if (state.pose === "purple_sofa" || state.pose === "purple_kneel") {
+        speakLine(nextLine("barefoot", BAREFOOT_LINES));
+      } else if (state.pose === "purple_floor") {
+        speakLine(nextLine("silverHeel", SILVER_HEEL_LINES));
+      } else {
+        speakLine(nextLine("foot", FOOT_LINES));
+      }
+    } else {
+      speakLine(nextLine(zone, zoneLines[zone]));
+    }
     if (reducedMotion.matches) return;
 
     const nowS = performance.now() * 0.001;
@@ -1286,30 +1886,67 @@
     } else if (zone === "foot") {
       state.exprDur = 3.5;
       state.footTapAnimT = 0;
-      state.footTapDouble = true;
+      state.footTapDouble = !isPurplePose();
       state.glanceDownUntil = nowS + 2.2;
       state.blinkAnimT = 0;
     }
   }
 
   function computeLayout(w, h) {
-    const baseScale = Math.min(h * FIT_RATIO, (w / ASPECT) * FIT_RATIO);
+    const activeAsp = getActiveAspect();
+    const baseScale = Math.min(h * FIT_RATIO, (w / activeAsp) * FIT_RATIO);
     const offsetX = w * 0.5;
     const offsetY = h * OFFSET_Y_RATIO;
-    return { baseScale, offsetX, offsetY };
+    return { baseScale, offsetX, offsetY, activeAsp };
   }
 
   function handleTap(clientX, clientY) {
     const rect = stageWrap.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    const { baseScale, offsetX, offsetY } = computeLayout(rect.width, rect.height);
+    const { baseScale, offsetX, offsetY, activeAsp } = computeLayout(rect.width, rect.height);
     const normX = (clientX - offsetX) / baseScale;
     const normY = (clientY - offsetY) / baseScale;
-    const hitU = normX / ASPECT + 0.5;
+    const hitU = normX / activeAsp + 0.5;
     const hitV = normY + 0.5;
 
     let zone = null;
-    if (state.pose === "sitting") {
+    if (state.pose === "purple_sofa") {
+      if (hitV >= 0.15 && hitV <= 0.34 && hitU >= 0.10 && hitU <= 0.35) {
+        zone = "head";
+      } else if (hitV >= 0.33 && hitV <= 0.50 && hitU >= 0.22 && hitU <= 0.48) {
+        zone = "bust";
+      } else if (hitV >= 0.60 && hitV <= 0.74 && hitU >= 0.71 && hitU <= 0.97) {
+        zone = "foot";
+      } else if (hitV >= 0.40 && hitV <= 0.63 && hitU >= 0.58 && hitU <= 0.85) {
+        zone = "calf";
+      } else if (hitV >= 0.38 && hitV <= 0.70 && hitU >= 0.35 && hitU <= 0.66) {
+        zone = "thigh";
+      }
+    } else if (state.pose === "purple_kneel") {
+      if (hitV >= 0.10 && hitV <= 0.28 && hitU >= 0.36 && hitU <= 0.66) {
+        zone = "head";
+      } else if (hitV >= 0.30 && hitV <= 0.49 && hitU >= 0.20 && hitU <= 0.62) {
+        zone = "bust";
+      } else if (hitV >= 0.77 && hitV <= 0.90 && hitU >= 0.72 && hitU <= 0.96) {
+        zone = "foot";
+      } else if (hitV >= 0.49 && hitV <= 0.74 && hitU >= 0.28 && hitU <= 0.76) {
+        zone = "thigh";
+      } else if (hitV >= 0.72 && hitV <= 0.93 && hitU >= 0.10 && hitU <= 0.72) {
+        zone = "calf";
+      }
+    } else if (state.pose === "purple_floor") {
+      if (hitV >= 0.11 && hitV <= 0.27 && hitU >= 0.20 && hitU <= 0.48) {
+        zone = "head";
+      } else if (hitV >= 0.28 && hitV <= 0.45 && hitU >= 0.18 && hitU <= 0.52) {
+        zone = "bust";
+      } else if ((hitV >= 0.78 && hitV <= 0.93 && hitU >= 0.78 && hitU <= 0.96) || (hitV >= 0.64 && hitV <= 0.76 && hitU >= 0.78 && hitU <= 0.98)) {
+        zone = "foot";
+      } else if (hitV >= 0.64 && hitV <= 0.82 && hitU >= 0.52 && hitU <= 0.86) {
+        zone = "calf";
+      } else if (hitV >= 0.45 && hitV <= 0.73 && hitU >= 0.24 && hitU <= 0.74) {
+        zone = "thigh";
+      }
+    } else if (state.pose === "sitting") {
       if (hitV >= 0.085 && hitV < 0.260 && hitU >= 0.53 && hitU <= 0.80) {
         zone = "head";
       } else if (hitV >= 0.260 && hitV <= 0.405 && hitU >= 0.46 && hitU <= 0.83) {
@@ -1383,7 +2020,8 @@
       state.mouseY = nextY;
     },
     setPose(pose) {
-      const next = pose === "sitting" ? "sitting" : "crossed";
+      const validPoses = ["crossed", "sitting", "purple_sofa", "purple_kneel", "purple_floor"];
+      const next = validPoses.includes(pose) ? pose : "crossed";
       if (!firstFrameReported || reducedMotion.matches) {
         state.pose = next;
         state.pendingPose = null;
@@ -1474,9 +2112,18 @@
     }
     const pointerActive = (now - state.lastPointerMoveT) < 1.8;
     if (!isSpeaking && exprEnv < 0.05 && !pointerActive && !state.idleBeat && now >= state.nextBeatT) {
-      const kinds = ["executive_inspect", "aloof_glance", "calm_sigh", "heels_poise"];
+      let kinds;
+      if (state.pose === "purple_sofa") {
+        kinds = ["sofa_languid_glance", "calm_sigh", "sofa_toe_curl", "aloof_glance"];
+      } else if (state.pose === "purple_kneel") {
+        kinds = ["kneel_haughty_gaze", "kneel_arch_caress", "calm_sigh", "aloof_glance"];
+      } else if (state.pose === "purple_floor") {
+        kinds = ["floor_sultry_smirk", "floor_heel_sway", "calm_sigh", "aloof_glance"];
+      } else {
+        kinds = ["executive_inspect", "aloof_glance", "calm_sigh", "heels_poise"];
+      }
       const kind = kinds[Math.floor(Math.random() * kinds.length)];
-      const dur = kind === "calm_sigh" ? 3.2 : kind === "aloof_glance" ? 3.5 : 3.0;
+      const dur = (kind === "calm_sigh" || kind === "kneel_arch_caress") ? 3.4 : kind === "aloof_glance" ? 3.5 : 3.0;
       const side = Math.random() < 0.5 ? -1 : 1;
       state.idleBeat = { kind, t0: now, dur, side, triggeredTap: false, triggeredBlink: false };
       state.nextBeatT = now + dur + 6.5 + Math.random() * 5.5;
@@ -1526,6 +2173,51 @@
       out.gazeY = 0.16 * env;
       out.browLift = 0.30 * env;
       if (!b.triggeredTap && u > 0.22 && state.footTapAnimT < 0) {
+        b.triggeredTap = true;
+        state.footTapAnimT = 0;
+        state.footTapDouble = false;
+      }
+    } else if (b.kind === "sofa_languid_glance") {
+      out.az = b.side * 4.5 * env;
+      out.ax = b.side * 4.0 * env;
+      out.ay = 2.5 * env;
+      out.gazeX = -b.side * 0.28 * env;
+      out.blinkAdd = 0.32 * env;
+    } else if (b.kind === "sofa_toe_curl") {
+      out.ay = 3.2 * env;
+      out.ax = 5.5 * env;
+      out.gazeX = 0.35 * env;
+      out.gazeY = 0.22 * env;
+      if (!b.triggeredTap && u > 0.18 && state.footTapAnimT < 0) {
+        b.triggeredTap = true;
+        state.footTapAnimT = 0;
+        state.footTapDouble = false;
+      }
+    } else if (b.kind === "kneel_haughty_gaze") {
+      out.ay = -4.2 * env;
+      out.az = b.side * 4.8 * env;
+      out.gazeY = 0.22 * env;
+      out.blinkAdd = 0.28 * env;
+      out.breathBoost = 0.35 * env;
+    } else if (b.kind === "kneel_arch_caress") {
+      out.ay = -2.8 * env;
+      out.az = -3.6 * env;
+      out.breathBoost = 0.45 * env;
+      if (!b.triggeredTap && u > 0.16 && state.footTapAnimT < 0) {
+        b.triggeredTap = true;
+        state.footTapAnimT = 0;
+        state.footTapDouble = false;
+      }
+    } else if (b.kind === "floor_sultry_smirk") {
+      out.az = 5.0 * env;
+      out.ax = -4.5 * env;
+      out.gazeX = 0.32 * env;
+      out.blinkAdd = 0.24 * env;
+    } else if (b.kind === "floor_heel_sway") {
+      out.az = -3.8 * env;
+      out.ay = -2.2 * env;
+      out.gazeX = 0.26 * env;
+      if (!b.triggeredTap && u > 0.18 && state.footTapAnimT < 0) {
         b.triggeredTap = true;
         state.footTapAnimT = 0;
         state.footTapDouble = false;
@@ -1724,24 +2416,31 @@
     state.headDodgeY += state.headDodgeVY * dt;
 
     let footTarget = 0;
-    if (state.autoIdle && now >= state.nextFootTapAt && state.footTapAnimT < 0) {
+    if (state.autoIdle && !isPurplePose() && now >= state.nextFootTapAt && state.footTapAnimT < 0) {
       state.footTapAnimT = 0;
       state.footTapDouble = Math.random() < 0.5;
       state.nextFootTapAt = now + 5.2 + Math.random() * 4.5;
     }
     if (state.footTapAnimT >= 0) {
       state.footTapAnimT += dt;
-      const tapPeriod = 0.58;
-      const totalDur = state.footTapDouble ? tapPeriod * 2 : tapPeriod;
+      const isPurple = isPurplePose();
+      const tapPeriod = isPurple
+        ? (state.pose === "purple_kneel" ? 1.85 : state.pose === "purple_sofa" ? 1.45 : 1.35)
+        : 0.58;
+      const totalDur = (!isPurple && state.footTapDouble) ? tapPeriod * 2 : tapPeriod;
       if (state.footTapAnimT >= totalDur) {
         state.footTapAnimT = -1;
       } else {
         const p = (state.footTapAnimT % tapPeriod) / tapPeriod;
-        const lift = p < 0.58 ? smoothstep(0, 0.58, p) : 1.0 - smoothstep(0.58, 0.88, p);
-        footTarget = lift * 0.95;
+        if (isPurple) {
+          footTarget = Math.pow(Math.sin(Math.PI * p), 0.85) * 0.96;
+        } else {
+          const lift = p < 0.58 ? smoothstep(0, 0.58, p) : 1.0 - smoothstep(0.58, 0.88, p);
+          footTarget = lift * 0.95;
+        }
       }
     }
-    state.footTap += (footTarget - state.footTap) * (1 - Math.exp(-18 * dt));
+    state.footTap += (footTarget - state.footTap) * (1 - Math.exp((isPurplePose() ? -8.5 : -18) * dt));
 
     const velX = (state.angleX - state.prevAngleX) / dt;
     const velY = (state.angleY - state.prevAngleY) / dt;
@@ -1817,107 +2516,138 @@
 
     const { baseScale, offsetX, offsetY } = computeLayout(w, h);
 
-    if (state.pose === "sitting") {
-      updateSittingBodyMesh();
-      drawTexturedMesh(sittingBodyMesh, textures.bodySitting, 1, w, h, offsetX, offsetY, baseScale);
-      updateSittingLegMesh();
-      drawTexturedMesh(sittingLegMesh, textures.legSittingFg, 1, w, h, offsetX, offsetY, baseScale);
-    } else {
-      updateBodyMesh();
-      drawTexturedMesh(bodyMesh, textures.bodyCrossed, 1, w, h, offsetX, offsetY, baseScale);
-    }
-
-    const headBaseOpts = getHeadTransformOpts(false);
-    updateHeadMesh();
-    drawTexturedMesh(headMesh, textures.head, 1, w, h, offsetX, offsetY, baseScale, state.blush, state.pose === "sitting" ? 1.0 : 0.0);
-
-    // WebGL2 Hardware Stencil Eyes (sclera stencil -> binocular iris -> Eye Jelly gloss -> upper/lower lashes)
-    const openEyeOpacity = 1.0 - smoothstep(0.42, 0.68, state.blink);
-    const eyelidClose = smoothstep(0.0, 0.62, state.blink);
-    if (openEyeOpacity > 0.01) {
-      const gX = state.gazeX;
-      const gY = state.gazeY;
-      const irisScale = 1.0 + state.pupilPulse;
-      const jX = state.eyeJellyX * state.physicsScale * 0.0014;
-      const jY = state.eyeJellyY * state.physicsScale * 0.0006;
-      const gazeV = gY < 0 ? (gY * 0.00075) : (gY * 0.00130);
-
-      const eyeConfigs = [
-        {
-          ref: 1,
-          center: HEAD_V2.eyes.L.center_uv,
-          scleraMesh: eyeLScleraMesh, scleraTex: textures.eyeLSclera,
-          irisMesh: eyeLIrisMesh, irisTex: textures.eyeLIris,
-          glossMesh: eyeLGlossMesh, glossTex: textures.eyeLGloss,
-          lashMesh: eyeLLashMesh, lashTex: textures.eyeLLash,
-          gazeU: gX * (gX < 0 ? 0.0044 : 0.0048),
-          gazeV
-        },
-        {
-          ref: 2,
-          center: HEAD_V2.eyes.R.center_uv,
-          scleraMesh: eyeRScleraMesh, scleraTex: textures.eyeRSclera,
-          irisMesh: eyeRIrisMesh, irisTex: textures.eyeRIris,
-          glossMesh: eyeRGlossMesh, glossTex: textures.eyeRGloss,
-          lashMesh: eyeRLashMesh, lashTex: textures.eyeRLash,
-          gazeU: gX * (gX > 0 ? 0.0044 : 0.0048),
-          gazeV
+    if (isPurplePose()) {
+      if (state.pose === "purple_sofa") {
+        updatePurpleSofaMeshes();
+        drawTexturedMesh(purpleSofaBodyMesh, textures.purpleSofaBody, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleSofaFeetMesh, textures.purpleSofaFeet, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleSofaHeadMesh, textures.purpleSofaHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        if (state.mouth > 0.03) {
+          const mAlpha = smoothstep(0.03, 0.22, state.mouth);
+          drawTexturedMesh(purpleSofaMouthMesh, textures.purpleSofaMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
         }
-      ];
-
-      for (const ec of eyeConfigs) {
-        const closeV = ec.center[1] + 0.0020;
-        updateSubHeadMesh(ec.scleraMesh, headBaseOpts, {
-          isEyePart: true, centerU: ec.center[0], centerV: ec.center[1],
-          blinkClose: eyelidClose, closeV
-        });
-        gl.enable(gl.STENCIL_TEST);
-        gl.stencilMask(0xff);
-        gl.stencilFunc(gl.ALWAYS, ec.ref, 0xff);
-        gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-        drawTexturedMesh(ec.scleraMesh, ec.scleraTex, openEyeOpacity, w, h, offsetX, offsetY, baseScale, 0, 0, 0.14, 0);
-
-        gl.stencilMask(0x00);
-        gl.stencilFunc(gl.EQUAL, ec.ref, 0xff);
-        gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
-
-        updateSubHeadMesh(ec.irisMesh, headBaseOpts, {
-          isEyePart: true, skipEyeExpr: true, centerU: ec.center[0], centerV: ec.center[1],
-          shiftU: ec.gazeU, shiftV: ec.gazeV, scale: irisScale
-        });
-        drawTexturedMesh(ec.irisMesh, ec.irisTex, openEyeOpacity, w, h, offsetX, offsetY, baseScale);
-
-        updateSubHeadMesh(ec.glossMesh, headBaseOpts, {
-          isEyePart: true, skipEyeExpr: true, centerU: ec.center[0], centerV: ec.center[1],
-          shiftU: ec.gazeU + jX, shiftV: ec.gazeV + jY, scale: irisScale
-        });
-        drawTexturedMesh(ec.glossMesh, ec.glossTex, openEyeOpacity, w, h, offsetX, offsetY, baseScale);
-
-        gl.disable(gl.STENCIL_TEST);
-        gl.stencilMask(0xff);
-
-        updateSubHeadMesh(ec.lashMesh, headBaseOpts, {
-          isEyePart: true, isLash: true, centerU: ec.center[0], centerV: ec.center[1],
-          blinkClose: eyelidClose, closeV
-        });
-        drawTexturedMesh(ec.lashMesh, ec.lashTex, openEyeOpacity, w, h, offsetX, offsetY, baseScale);
+      } else if (state.pose === "purple_kneel") {
+        updatePurpleKneelMesh();
+        drawTexturedMesh(purpleKneelMesh, textures.purpleKneel, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleKneelHeadMesh, textures.purpleKneelHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        if (state.mouth > 0.03) {
+          const mAlpha = smoothstep(0.03, 0.22, state.mouth);
+          drawTexturedMesh(purpleKneelMouthMesh, textures.purpleKneelMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
+        }
+      } else if (state.pose === "purple_floor") {
+        updatePurpleFloorMesh();
+        drawTexturedMesh(purpleFloorMesh, textures.purpleFloor, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleFloorLegMesh, textures.purpleFloorLegFg, 1.0, w, h, offsetX, offsetY, baseScale);
+        drawTexturedMesh(purpleFloorHeadMesh, textures.purpleFloorHead, 1.0, w, h, offsetX, offsetY, baseScale);
+        if (state.mouth > 0.03) {
+          const mAlpha = smoothstep(0.03, 0.22, state.mouth);
+          drawTexturedMesh(purpleFloorMouthMesh, textures.purpleFloorMouth, mAlpha, w, h, offsetX, offsetY, baseScale);
+        }
+        drawTexturedMesh(purpleFloorHandMesh, textures.purpleFloorHandFg, 1.0, w, h, offsetX, offsetY, baseScale);
       }
-    }
+    } else {
+      if (state.pose === "sitting") {
+        updateSittingBodyMesh();
+        drawTexturedMesh(sittingBodyMesh, textures.bodySitting, 1, w, h, offsetX, offsetY, baseScale);
+        updateSittingLegMesh();
+        drawTexturedMesh(sittingLegMesh, textures.legSittingFg, 1, w, h, offsetX, offsetY, baseScale);
+      } else {
+        updateBodyMesh();
+        drawTexturedMesh(bodyMesh, textures.bodyCrossed, 1, w, h, offsetX, offsetY, baseScale);
+      }
 
-    const closedOpacity = smoothstep(0.36, 0.72, state.blink);
-    if (closedOpacity > 0.01) {
-      drawTexturedMesh(headMesh, textures.blink, closedOpacity, w, h, offsetX, offsetY, baseScale);
-    }
+      const headBaseOpts = getHeadTransformOpts(false);
+      updateHeadMesh();
+      drawTexturedMesh(headMesh, textures.head, 1, w, h, offsetX, offsetY, baseScale, state.blush, state.pose === "sitting" ? 1.0 : 0.0);
 
-    // Independent 3D Parallax Silver Half-Rim Glasses + Dynamic Metallic Sheen
-    updateSubHeadMesh(glassesMesh, headBaseOpts, { isGlasses: true });
-    const glintPos = (state.angleX / 30.0) * 0.85 + (state.angleY / 30.0) * 0.35;
-    drawTexturedMesh(glassesMesh, textures.glasses, 1.0, w, h, offsetX, offsetY, baseScale, 0, 0, 0, glintPos);
+      // WebGL2 Hardware Stencil Eyes (sclera stencil -> binocular iris -> Eye Jelly gloss -> upper/lower lashes)
+      const openEyeOpacity = 1.0 - smoothstep(0.42, 0.68, state.blink);
+      const eyelidClose = smoothstep(0.0, 0.62, state.blink);
+      if (openEyeOpacity > 0.01) {
+        const gX = state.gazeX;
+        const gY = state.gazeY;
+        const irisScale = 1.0 + state.pupilPulse;
+        const jX = state.eyeJellyX * state.physicsScale * 0.0014;
+        const jY = state.eyeJellyY * state.physicsScale * 0.0006;
+        const gazeV = gY < 0 ? (gY * 0.00075) : (gY * 0.00130);
 
-    if (state.mouth > 0.03) {
-      const mouthAlpha = smoothstep(0.04, 0.24, state.mouth);
-      updateMouthMesh();
-      drawTexturedMesh(mouthMesh, textures.mouth, mouthAlpha, w, h, offsetX, offsetY, baseScale);
+        const eyeConfigs = [
+          {
+            ref: 1,
+            center: HEAD_V2.eyes.L.center_uv,
+            scleraMesh: eyeLScleraMesh, scleraTex: textures.eyeLSclera,
+            irisMesh: eyeLIrisMesh, irisTex: textures.eyeLIris,
+            glossMesh: eyeLGlossMesh, glossTex: textures.eyeLGloss,
+            lashMesh: eyeLLashMesh, lashTex: textures.eyeLLash,
+            gazeU: gX * (gX < 0 ? 0.0044 : 0.0048),
+            gazeV
+          },
+          {
+            ref: 2,
+            center: HEAD_V2.eyes.R.center_uv,
+            scleraMesh: eyeRScleraMesh, scleraTex: textures.eyeRSclera,
+            irisMesh: eyeRIrisMesh, irisTex: textures.eyeRIris,
+            glossMesh: eyeRGlossMesh, glossTex: textures.eyeRGloss,
+            lashMesh: eyeRLashMesh, lashTex: textures.eyeRLash,
+            gazeU: gX * (gX > 0 ? 0.0044 : 0.0048),
+            gazeV
+          }
+        ];
+
+        for (const ec of eyeConfigs) {
+          const closeV = ec.center[1] + 0.0020;
+          updateSubHeadMesh(ec.scleraMesh, headBaseOpts, {
+            isEyePart: true, centerU: ec.center[0], centerV: ec.center[1],
+            blinkClose: eyelidClose, closeV
+          });
+          gl.enable(gl.STENCIL_TEST);
+          gl.stencilMask(0xff);
+          gl.stencilFunc(gl.ALWAYS, ec.ref, 0xff);
+          gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+          drawTexturedMesh(ec.scleraMesh, ec.scleraTex, openEyeOpacity, w, h, offsetX, offsetY, baseScale, 0, 0, 0.14, 0);
+
+          gl.stencilMask(0x00);
+          gl.stencilFunc(gl.EQUAL, ec.ref, 0xff);
+          gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+
+          updateSubHeadMesh(ec.irisMesh, headBaseOpts, {
+            isEyePart: true, skipEyeExpr: true, centerU: ec.center[0], centerV: ec.center[1],
+            shiftU: ec.gazeU, shiftV: ec.gazeV, scale: irisScale
+          });
+          drawTexturedMesh(ec.irisMesh, ec.irisTex, openEyeOpacity, w, h, offsetX, offsetY, baseScale);
+
+          updateSubHeadMesh(ec.glossMesh, headBaseOpts, {
+            isEyePart: true, skipEyeExpr: true, centerU: ec.center[0], centerV: ec.center[1],
+            shiftU: ec.gazeU + jX, shiftV: ec.gazeV + jY, scale: irisScale
+          });
+          drawTexturedMesh(ec.glossMesh, ec.glossTex, openEyeOpacity, w, h, offsetX, offsetY, baseScale);
+
+          gl.disable(gl.STENCIL_TEST);
+          gl.stencilMask(0xff);
+
+          updateSubHeadMesh(ec.lashMesh, headBaseOpts, {
+            isEyePart: true, isLash: true, centerU: ec.center[0], centerV: ec.center[1],
+            blinkClose: eyelidClose, closeV
+          });
+          drawTexturedMesh(ec.lashMesh, ec.lashTex, openEyeOpacity, w, h, offsetX, offsetY, baseScale);
+        }
+      }
+
+      const closedOpacity = smoothstep(0.36, 0.72, state.blink);
+      if (closedOpacity > 0.01) {
+        drawTexturedMesh(headMesh, textures.blink, closedOpacity, w, h, offsetX, offsetY, baseScale);
+      }
+
+      // Independent 3D Parallax Silver Half-Rim Glasses + Dynamic Metallic Sheen
+      updateSubHeadMesh(glassesMesh, headBaseOpts, { isGlasses: true });
+      const glintPos = (state.angleX / 30.0) * 0.85 + (state.angleY / 30.0) * 0.35;
+      drawTexturedMesh(glassesMesh, textures.glasses, 1.0, w, h, offsetX, offsetY, baseScale, 0, 0, 0, glintPos);
+
+      if (state.mouth > 0.03) {
+        const mouthAlpha = smoothstep(0.04, 0.24, state.mouth);
+        updateMouthMesh();
+        drawTexturedMesh(mouthMesh, textures.mouth, mouthAlpha, w, h, offsetX, offsetY, baseScale);
+      }
     }
 
     sampleCharacterHit(w, h);
@@ -1927,7 +2657,14 @@
     const isDark = darkQuery ? darkQuery.matches : false;
     const shCol = isDark ? [0.06, 0.02, 0.04, 0.52] : [0.24, 0.17, 0.21, 0.24];
 
-    if (state.pose === "sitting") {
+    if (state.pose === "purple_sofa") {
+      drawFloorShadow(0.02, 0.405, 0.36, 0.036, [shCol[0], shCol[1], shCol[2], shCol[3] * 0.85], w, h, offsetX, offsetY, baseScale);
+    } else if (state.pose === "purple_kneel") {
+      drawFloorShadow(0.02, 0.415, 0.24, 0.032, shCol, w, h, offsetX, offsetY, baseScale);
+    } else if (state.pose === "purple_floor") {
+      drawFloorShadow(-0.20, 0.105, 0.06, 0.014, [shCol[0], shCol[1], shCol[2], shCol[3] * 0.70], w, h, offsetX, offsetY, baseScale);
+      drawFloorShadow(-0.02, 0.245, 0.22, 0.034, shCol, w, h, offsetX, offsetY, baseScale);
+    } else if (state.pose === "sitting") {
       const chairX = (0.60 - 0.5) * ASPECT;
       const chairY = 0.845 - 0.5;
       drawFloorShadow(chairX, chairY, 0.22, 0.032, [shCol[0], shCol[1], shCol[2], shCol[3] * 0.75], w, h, offsetX, offsetY, baseScale);
@@ -1947,7 +2684,7 @@
     }
     if (!firstFrameReported && !gl.isContextLost()) {
       firstFrameReported = true;
-      postToNative({ type: "ready" });
+      postToNative({ type: "ready", textureCount: Object.keys(PART_ASSETS).length });
     }
 
     frameRequest = requestAnimationFrame(frame);
