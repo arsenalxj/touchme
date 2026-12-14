@@ -20,11 +20,11 @@ enum CharacterPose: String, CaseIterable {
 
     var headCenterRatio: (x: CGFloat, y: CGFloat) {
         switch self {
-        case .crossed: return (0.50, 0.83)
-        case .sitting: return (0.677, 0.76)
-        case .purpleSofa: return (0.241, 0.67)
-        case .purpleKneel: return (0.514, 0.783)
-        case .purpleFloor: return (0.361, 0.783)
+        case .crossed: return (0.50, 0.73)
+        case .sitting: return (0.677, 0.67)
+        case .purpleSofa: return (0.241, 0.59)
+        case .purpleKneel: return (0.514, 0.69)
+        case .purpleFloor: return (0.361, 0.69)
         }
     }
 
@@ -42,17 +42,17 @@ enum WindowSizePreset: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .small: return "小号（260×460）"
-        case .medium: return "中号（340×600）"
-        case .large: return "大号（420×740）"
+        case .small: return "小号（260×528）"
+        case .medium: return "中号（340×682）"
+        case .large: return "大号（420×840）"
         }
     }
 
     var size: CGSize {
         switch self {
-        case .small: return CGSize(width: 260, height: 460)
-        case .medium: return CGSize(width: 340, height: 600)
-        case .large: return CGSize(width: 420, height: 740)
+        case .small: return CGSize(width: 260, height: 528)
+        case .medium: return CGSize(width: 340, height: 682)
+        case .large: return CGSize(width: 420, height: 840)
         }
     }
 }

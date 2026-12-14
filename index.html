@@ -19,6 +19,7 @@
     --accent-soft: rgba(129, 92, 148, 0.14);
     --accent-text: #FBF2E3;    /* 粉白 */
     --mesh-line: rgba(129, 92, 148, 0.52);
+    --bubble-shadow: rgba(54, 40, 43, 0.11);
   }
 
   :root[data-theme="dark"] {
@@ -34,6 +35,7 @@
     --accent-soft: rgba(188, 132, 168, 0.18);
     --accent-text: #2B1216;    /* 李紫 */
     --mesh-line: rgba(200, 173, 196, 0.56);
+    --bubble-shadow: rgba(15, 5, 10, 0.36);
   }
 
   * {
@@ -79,6 +81,20 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  canvas#zoneCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 7;
+    display: none;
+  }
+
+  canvas#zoneCanvas.visible {
+    display: block;
   }
 
   /* 顶部极简浮层条 */
@@ -189,31 +205,82 @@
     transition: opacity 200ms ease;
   }
 
-  /* 说话字幕条（克制雅致，仅说话时浮现） */
+  /* 头部上方说话气泡（动态锚定头顶，不挡住人物与口型） */
   .subtitle-bar {
     position: absolute;
-    left: 50%;
-    bottom: 58px;
-    transform: translateX(-50%) translateY(6px);
-    max-width: 78%;
-    padding: 9px 18px;
-    border-radius: 10px;
+    left: 0;
+    top: 0;
+    max-width: min(380px, calc(100% - 36px));
+    padding: 8px 15px;
+    border-radius: 12px;
     background: var(--bg-surface);
     border: 1px solid var(--accent);
+    box-shadow: 0 4px 14px var(--bubble-shadow);
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 500;
-    letter-spacing: 0.03em;
+    line-height: 1.45;
+    letter-spacing: 0.02em;
+    text-align: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 200ms ease, transform 220ms ease;
+    transform: translateY(6px) scale(0.97);
+    transform-origin: var(--tail-x, 50%) calc(100% + 7px);
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 11;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .subtitle-bar::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+    left: var(--tail-x, 50%);
+    bottom: -5px;
+    transform: translateX(-50%) rotate(45deg);
+    border-bottom-right-radius: 2px;
+  }
+
+  .subtitle-bar[data-placement="right"] {
+    transform: translateX(-6px) scale(0.97);
+    transform-origin: -7px var(--tail-y, 50%);
+    text-align: left;
+  }
+
+  .subtitle-bar[data-placement="right"]::after {
+    left: -5px;
+    bottom: auto;
+    top: var(--tail-y, 50%);
+    transform: translateY(-50%) rotate(135deg);
+  }
+
+  .subtitle-bar[data-placement="left"] {
+    transform: translateX(6px) scale(0.97);
+    transform-origin: calc(100% + 7px) var(--tail-y, 50%);
+    text-align: left;
+  }
+
+  .subtitle-bar[data-placement="left"]::after {
+    left: auto;
+    right: -5px;
+    bottom: auto;
+    top: var(--tail-y, 50%);
+    transform: translateY(-50%) rotate(-45deg);
   }
 
   .subtitle-bar.visible {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translate(0, 0) scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .subtitle-bar { transition: none; }
   }
 
   .say-row {
@@ -311,10 +378,13 @@
   }
 
   .action-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
     gap: 6px;
     margin-top: 6px;
+  }
+
+  .action-row .seg-btn {
+    flex: 1;
   }
 
   /* 参数滑块 */
@@ -466,6 +536,7 @@
     </div>
 
     <canvas id="glCanvas"></canvas>
+    <canvas id="zoneCanvas"></canvas>
 
     <div class="explode-tags" id="explodeTags">
       <div class="layer-tag" id="tagBody">层 1 · 补全躯干与四肢</div>
@@ -475,7 +546,7 @@
     </div>
 
     <div class="subtitle-bar" id="subtitleBar"></div>
-    <div class="stage-hint" id="stageHint">点头部 · 点胸口 · 点大腿根 · 点小腿 · 点高跟鞋，各有专属神态与台词 · 滚轮缩放</div>
+    <div class="stage-hint" id="stageHint">抱胸站姿：点发顶 · 眼镜 · 脸颊 · 锁骨 · 胸口 · 抱胸手 · 腰部 · 肚脐 · 臀部 · 裆部 · 大腿 · 小腿 · 红底高跟</div>
   </main>
 
   <aside class="sidebar" id="sidebar">
@@ -503,7 +574,7 @@
       <div class="action-row">
         <button class="seg-btn" id="btnBlinkNow" type="button">眨眼一次</button>
         <button class="seg-btn" id="btnSpeakDemo" type="button">说一句</button>
-        <button class="seg-btn" id="btnFootTap" type="button">前后磕鞋</button>
+        <button class="seg-btn" id="btnFootTap" type="button" style="display:none;">翘腿荡鞋</button>
       </div>
       <div class="say-row">
         <input class="say-input" id="txtSay" type="text" placeholder="输入台词让她对口型说出来…" maxlength="36" />
@@ -531,6 +602,13 @@
         <span>御姐语音朗读 (TTS)</span>
         <label class="switch">
           <input type="checkbox" id="chkVoice" checked />
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <span>显示点击热区</span>
+        <label class="switch">
+          <input type="checkbox" id="chkShowZones" />
           <span class="switch-track"></span>
         </label>
       </div>
@@ -567,8 +645,8 @@
         <input type="range" id="slMouth" min="0" max="1" step="0.02" value="0" />
       </div>
 
-      <div class="slider-item">
-        <div class="slider-head"><span id="lblFootSlider">高跟轻点 (Foot Tap)</span><span class="slider-val" id="valFoot">0.00</span></div>
+      <div class="slider-item" id="footSliderRow" style="display:none;">
+        <div class="slider-head"><span id="lblFootSlider">翘腿荡鞋 (Leg Sway)</span><span class="slider-val" id="valFoot">0.00</span></div>
         <input type="range" id="slFoot" min="0" max="1" step="0.02" value="0" />
       </div>
 
@@ -1031,21 +1109,27 @@ const state = {
   speechText: "",
 
   // Unified reaction expression channels (zero ghosting, pure mesh deformation!)
-  exprType: "none",     // "none" | "head" | "bust" | "thigh" | "calf" | "foot"
+  exprType: "none",     // "none" | "head" | "glasses" | "earring" | "face" | "collarbone" | "armpit" | "bust" | "hand" | "waist" | "hip" | "navel" | "groin" | "thigh" | "calf" | "foot"
+  exprSide: 1,
   exprStartT: -10,
   exprDur: 3.6,
   blush: 0,
   scoldSquint: 0,       // bust: sultry scolding squint
-  surpriseWide: 0,      // thigh: startled wide-eye + raised brows
-  smirkBrow: 0,         // calf: asymmetric teasing brow + faint smile
+  surpriseWide: 0,      // thigh/navel/groin: startled wide-eye + raised brows
+  smirkBrow: 0,         // calf/glasses/hand: asymmetric teasing brow + faint smile
   coolGlance: 0,        // foot: aloof downward stiletto gaze
-  poutAnnoy: 0,         // head: annoyed "don't mess my hair" furrow
+  poutAnnoy: 0,         // head/face/armpit: annoyed furrow
 
   // Dedicated soft-body & limb reaction springs
   bustY: 0, bustVY: 0,
   bustX: 0, bustVX: 0,
   hipRecoil: 0, hipRecoilV: 0,
   calfSway: 0, calfSwayV: 0,
+  armpitShrug: 0, armpitShrugV: 0,
+  navelTuck: 0, navelTuckV: 0,
+  handFlinch: 0, handFlinchV: 0,
+  glassesGlintT: -10,
+  showZones: false,
   headDodgeX: 0, headDodgeVX: 0,
   headDodgeY: 0, headDodgeVY: 0,
   earringX: 0, earringVX: 0,
@@ -1162,6 +1246,27 @@ function updateBodyMesh(explodeX = 0) {
     x += calfPulse * 0.0095 * calfBand;
     y -= Math.abs(calfPulse) * 0.0030 * calfBand;
 
+    // Subtle ticklish abdominal tuck on navel tap & crossed-arm flinch on hand tap
+    const navT = state.navelTuck * state.physicsScale;
+    if (Math.abs(navT) > 0.001) {
+      const navW = gaussian(u - 0.50, v - 0.44, 0.095, 0.055);
+      x += (u - 0.50) * ASPECT * (-navT * 0.065) * navW;
+      y -= navT * 0.0065 * navW;
+    }
+    const hFl = state.handFlinch * state.physicsScale;
+    if (Math.abs(hFl) > 0.001) {
+      if (state.pose === "crossed") {
+        const armW = gaussian(u - 0.50, v - 0.368, 0.165, 0.036);
+        y -= hFl * 0.0075 * armW;
+        x += (u - 0.50) * ASPECT * (-hFl * 0.045) * armW;
+      } else if (state.pose === "standard") {
+        const lHandW = gaussian(u - 0.275, v - 0.495, 0.065, 0.085);
+        const rHandW = gaussian(u - 0.725, v - 0.495, 0.065, 0.085);
+        x += hFl * 0.0085 * (lHandW - rHandW);
+        y -= hFl * 0.0075 * (lHandW + rHandW);
+      }
+    }
+
     // Subtle vertical nod breathing on upper torso (NO artificial sideways rail translation!)
     const upperWeight = smoothstep(0.58, 0.20, v);
     y += ay * 0.0025 * upperWeight;
@@ -1206,38 +1311,13 @@ function updateBodyMesh(explodeX = 0) {
       }
     }
 
-    // 5. Rigid-Preserving Front-Back Stiletto Heel Tap (100% 保形不压扁、零左右甩、配地面接触投影!)
+    // 5. Grounded standing legs (no artificial foot-tap distortion; keep subtle natural stance weight-shift poise)
     const rightLegSide = smoothstep(0.495, 0.545, u);
     const leftLegSide = smoothstep(0.505, 0.455, u);
 
-    if (rightLegSide > 0.001 && v > 0.62) {
-      // Split cleanly into: knee forward-lift, smooth shin transition, and RIGID whole-shoe lift!
-      const kneeCenterW = gaussian(u - 0.57, v - 0.715, 0.085, 0.065) * rightLegSide;
-      const shinW = smoothstep(0.66, 0.88, v) * rightLegSide;
-      // Whole shoe from ankle (v=0.895) to toe tip (v=0.99) moves TOGETHER as a rigid body -> ZERO squashing!
-      const wholeShoeW = smoothstep(0.875, 0.910, v) * rightLegSide;
-      const toeFrontW = smoothstep(0.925, 0.980, v) * rightLegSide;
-
-      const footCenterU = state.pose === "crossed" ? 0.672 : 0.555;
-      const footCenterX = (footCenterU - 0.5) * ASPECT;
-      const kneeCenterX = (0.575 - 0.5) * ASPECT;
-
-      // 1) Knee gently bends forward toward camera (subtle 3D foreshortening scale + slight lift)
-      x = kneeCenterX + (x - kneeCenterX) * (1.0 + ft * 0.028 * kneeCenterW);
-      y -= ft * 0.0045 * kneeCenterW;
-
-      // 2) Whole shin & shoe lift cleanly OFF the ground shadow together (shoe height stays 98%+ intact!)
-      const liftY = ft * (0.0045 * shinW + 0.0115 * wholeShoeW);
-      y -= liftY;
-
-      // 3) Subtle 3D forward perspective enlargement on lifted shoe (looks like stepping/tapping forward toward viewer!)
-      const shoeScale = 1.0 + ft * 0.036 * wholeShoeW;
-      x = footCenterX + (x - footCenterX) * shoeScale;
-      // Tiny natural toe-pitch (only 2.5px over whole shoe so silhouette stays sleek & un-squashed!)
-      y -= ft * 0.0020 * toeFrontW;
-
-      // Keep subtle weight-shift poise without sideways flop
-      x += ws * 0.003 * shinW;
+    if (rightLegSide > 0.001 && v > 0.66) {
+      const rShinW = smoothstep(0.68, 0.88, v) * smoothstep(0.95, 0.89, v) * rightLegSide;
+      x += ws * 0.003 * rShinW;
     }
 
     // Left supporting leg (screen-left): grounded firmly, micro knee tension only
@@ -1394,6 +1474,10 @@ function updateSittingLegMesh(explodeX = 0) {
 
 function isPurplePose(pose = state.pose) {
   return pose === "purple_sofa" || pose === "purple_kneel" || pose === "purple_floor";
+}
+
+function hasPoseFootAction(pose = state.pose) {
+  return pose === "sitting" || isPurplePose(pose);
 }
 
 function getActiveAspect(pose = state.pose) {
@@ -2022,6 +2106,7 @@ function updatePurpleKneelMesh(explodeX = 0) {
   const bX = state.bustX * state.physicsScale;
   const hipP = state.hipRecoil * state.physicsScale;
   const calfP = state.calfSway * state.physicsScale;
+  const pitS = state.armpitShrug * state.physicsScale;
   const idleArch = state.autoIdle ? Math.sin(state.danglePhase * 0.95) * 0.14 * state.physicsScale : 0;
   const headOpts = evalPurpleHeadOpts(act * 0.55, { maxRightHairOut: 0.085, maxRightHairIn: 0.036, rollZDeg: 5.6, rollXDeg: 1.2 });
   const neckFK = evalPurpleNeckDelta(headOpts.ax, headOpts.ay, headOpts.az, headOpts.br);
@@ -2051,17 +2136,29 @@ function updatePurpleKneelMesh(explodeX = 0) {
     x += bX * 0.016 * bustW + (u - cfg.bust_uv[0]) * asp * (-bY * 0.18) * bustW;
     y += bY * 0.024 * bustW;
 
-    // 2. Snatched Waist + Lush Rounded Hips S-Curve accent
+    // 2. Snatched Waist + Lush Rounded Hips S-Curve accent + Navel ticklish tuck!
     const hipW = gaussian(u - cfg.hip_uv[0], v - cfg.hip_uv[1], 0.155, 0.115) * kneeAnchor;
     x += (swell * 0.0045 + hipP * 0.010) * hipW;
     y -= Math.abs(hipP) * 0.0045 * hipW;
+    const navT = state.navelTuck * state.physicsScale;
+    if (Math.abs(navT) > 0.001) {
+      const navW = gaussian(u - 0.415, v - 0.562, 0.090, 0.055);
+      x += (u - 0.415) * asp * (-navT * 0.068) * navW;
+      y -= navT * 0.0068 * navW;
+    }
 
-    // 3. Raised Left Arm (behind hair) graceful hair-caress sway on action & breath!
+    // 3. Raised Left Arm (behind hair) graceful hair-caress sway on action & breath + ticklish armpit shrug flinch!
     const armUpW = gaussian(u - cfg.arm_up_uv[0], v - cfg.arm_up_uv[1], 0.120, 0.110) * smoothstep(0.615, 0.680, u);
     if (armUpW > 0.001) {
       const aLift = (act * 0.011 + br * 0.004 + idleArch * 0.003);
       y -= aLift * armUpW;
       x += aLift * 0.55 * armUpW;
+    }
+    if (Math.abs(pitS) > 0.001) {
+      const pitW = gaussian(u - 0.635, v - 0.345, 0.085, 0.068) * smoothstep(0.555, 0.605, u);
+      const armFlinchW = gaussian(u - 0.76, v - 0.24, 0.135, 0.115) * smoothstep(0.60, 0.67, u);
+      x -= pitS * (0.0085 * pitW + 0.011 * armFlinchW);
+      y += pitS * (-0.0065 * pitW + 0.010 * armFlinchW);
     }
 
     // 4. Collarbone Right Hand gentle caress glide (strictly below neck!)
@@ -2148,10 +2245,24 @@ function updatePurpleFloorMesh(explodeX = 0) {
     const [adx, ady] = evalCollarArmDelta(u, v);
     x += adx; y += ady;
 
-    // 3. Lush Crossed Thighs & Hips recoil on click
+    // 3. Lush Crossed Thighs & Hips recoil + Navel tuck + Support-hand slight dip flinch!
     const hipW = gaussian(u - cfg.hip_uv[0], v - cfg.hip_uv[1], 0.155, 0.105) * palmPin;
     x += hipP * 0.0085 * hipW;
     y -= Math.abs(hipP) * 0.0045 * hipW;
+    const navT = state.navelTuck * state.physicsScale;
+    if (Math.abs(navT) > 0.001) {
+      const navW = gaussian(u - 0.39, v - 0.49, 0.085, 0.052) * palmPin;
+      x += (u - 0.39) * asp * (-navT * 0.060) * navW;
+      y -= navT * 0.0060 * navW;
+    }
+    const hFl = state.handFlinch * state.physicsScale;
+    if (Math.abs(hFl) > 0.001) {
+      // Gentle playful off-balance dip when her floor-supporting wrist/arm is poked!
+      const supW = gaussian(u - 0.18, v - 0.48, 0.12, 0.14) * smoothstep(0.26, 0.14, u);
+      const bodyDip = smoothstep(0.68, 0.34, v) * palmPin;
+      y += hFl * (0.0095 * supW + 0.0055 * bodyDip);
+      x -= hFl * 0.0050 * bodyDip;
+    }
 
     pos[i * 2] = x - explodeX * 0.24;
     pos[i * 2 + 1] = y;
@@ -2663,9 +2774,159 @@ const valPhysics = document.getElementById("valPhysics");
 const chkFollow = document.getElementById("chkFollow");
 const chkAuto = document.getElementById("chkAuto");
 const chkVoice = document.getElementById("chkVoice");
+const chkShowZones = document.getElementById("chkShowZones");
+const zoneCanvas = document.getElementById("zoneCanvas");
+const zoneCtx = zoneCanvas.getContext("2d");
 const subtitleBar = document.getElementById("subtitleBar");
+const topBrandEl = document.querySelector(".top-bar .brand");
+const topActionsEl = document.querySelector(".top-bar .top-actions");
 const txtSay = document.getElementById("txtSay");
 const explodeTags = document.getElementById("explodeTags");
+let lastStageLayout = null;
+let lastBubbleCache = { left: NaN, top: NaN, placement: "", tail: NaN };
+
+// Measured crown-top & head bounding anchors in character space for every pose
+function getPoseHeadBubbleAnchor(pose = state.pose) {
+  if (pose === "sitting") {
+    const pivotY = 0.202 - 0.5;
+    const sitPivotX = (SITTING_PIVOT_U - 0.5) * ASPECT;
+    const sitPivotY = SITTING_PIVOT_V - 0.5;
+    const mapX = (u) => sitPivotX + ((u - 0.5) * ASPECT) * SITTING_HEAD_SCALE;
+    const mapY = (v) => sitPivotY + ((v - 0.5) - pivotY) * SITTING_HEAD_SCALE;
+    return {
+      cx: mapX(0.499),
+      cyTop: mapY(0.0662),
+      cxLeft: mapX(0.365),
+      cxRight: mapX(0.614),
+      cyFace: mapY(0.160)
+    };
+  }
+  if (pose === "purple_sofa") {
+    const asp = PURPLE_POSES.purple_sofa.aspect;
+    return {
+      cx: (0.222 - 0.5) * asp,
+      cyTop: 0.1600 - 0.5,
+      cxLeft: (0.103 - 0.5) * asp,
+      cxRight: (0.340 - 0.5) * asp,
+      cyFace: 0.262 - 0.5
+    };
+  }
+  if (pose === "purple_kneel") {
+    return {
+      cx: (0.520 - 0.5) * ASPECT,
+      cyTop: 0.1042 - 0.5,
+      cxLeft: (0.340 - 0.5) * ASPECT,
+      cxRight: (0.701 - 0.5) * ASPECT,
+      cyFace: 0.204 - 0.5
+    };
+  }
+  if (pose === "purple_floor") {
+    return {
+      cx: (0.352 - 0.5) * ASPECT,
+      cyTop: 0.1168 - 0.5,
+      cxLeft: (0.189 - 0.5) * ASPECT,
+      cxRight: (0.471 - 0.5) * ASPECT,
+      cyFace: 0.210 - 0.5
+    };
+  }
+  return {
+    cx: (0.499 - 0.5) * ASPECT,
+    cyTop: 0.0662 - 0.5,
+    cxLeft: (0.365 - 0.5) * ASPECT,
+    cxRight: (0.614 - 0.5) * ASPECT,
+    cyFace: 0.160 - 0.5
+  };
+}
+
+function updateSpeechBubblePosition(layout = lastStageLayout, force = false) {
+  if (!layout || !subtitleBar.textContent) return;
+  if (!force && !subtitleBar.classList.contains("visible")) return;
+
+  const { w, h, dpr, offsetX, offsetY, scale } = layout;
+  const stageW = w / dpr;
+  const stageH = h / dpr;
+  const bw = subtitleBar.offsetWidth;
+  const bh = subtitleBar.offsetHeight;
+  if (bw <= 0 || bh <= 0) return;
+
+  const a = getPoseHeadBubbleAnchor(state.pose);
+  const headX = (a.cx * scale + offsetX) / dpr;
+  const headTopY = (a.cyTop * scale + offsetY) / dpr;
+  const headLeftX = (a.cxLeft * scale + offsetX) / dpr;
+  const headRightX = (a.cxRight * scale + offsetX) / dpr;
+  const faceY = (a.cyFace * scale + offsetY) / dpr;
+
+  const sidePad = 14;
+  const gapAboveHead = 14;
+  const minTopEdge = 6;
+  const desiredTop = headTopY - gapAboveHead - bh;
+
+  let topBarBottom = 56;
+  let brandRight = sidePad;
+  let actionsLeft = stageW - sidePad;
+  if (topBrandEl && topActionsEl) {
+    const wrapRect = stageWrap.getBoundingClientRect();
+    const bRect = topBrandEl.getBoundingClientRect();
+    const aRect = topActionsEl.getBoundingClientRect();
+    topBarBottom = Math.max(bRect.bottom, aRect.bottom) - wrapRect.top;
+    brandRight = (bRect.right - wrapRect.left) + 12;
+    actionsLeft = (aRect.left - wrapRect.left) - 12;
+  }
+
+  let placement = "top";
+  let left = 0;
+  let top = 0;
+  let tailPos = bw * 0.5;
+
+  if (desiredTop >= minTopEdge) {
+    top = desiredTop;
+    let minLeft = sidePad;
+    let maxLeft = Math.max(sidePad, stageW - sidePad - bw);
+    // Avoid overlapping .brand / .top-actions if bubble sits vertically in top-bar band
+    if (top < topBarBottom + 6 && (actionsLeft - brandRight) >= bw) {
+      minLeft = Math.max(minLeft, brandRight);
+      maxLeft = Math.min(maxLeft, actionsLeft - bw);
+    }
+    left = Math.max(minLeft, Math.min(maxLeft, headX - bw * 0.5));
+    tailPos = Math.max(16, Math.min(bw - 16, headX - left));
+  } else {
+    // Head is zoomed/panned near top edge: flip beside head so it never covers the face
+    const spaceRight = (stageW - sidePad) - (headRightX + 16);
+    const spaceLeft = (headLeftX - 16) - sidePad;
+    if (spaceRight >= bw || spaceRight >= spaceLeft) {
+      placement = "right";
+      left = Math.min(stageW - sidePad - bw, Math.max(sidePad, headRightX + 16));
+    } else {
+      placement = "left";
+      left = Math.max(sidePad, Math.min(stageW - sidePad - bw, headLeftX - 16 - bw));
+    }
+    const targetTop = Math.max(headTopY + 12, faceY - bh * 0.5);
+    top = Math.max(topBarBottom + 10, Math.min(stageH - bh - 56, targetTop));
+    tailPos = Math.max(14, Math.min(bh - 14, faceY - top));
+  }
+
+  left = Math.round(left * 2) * 0.5;
+  top = Math.round(top * 2) * 0.5;
+  tailPos = Math.round(tailPos * 2) * 0.5;
+
+  if (
+    force ||
+    placement !== lastBubbleCache.placement ||
+    Math.abs(left - lastBubbleCache.left) >= 0.5 ||
+    Math.abs(top - lastBubbleCache.top) >= 0.5 ||
+    Math.abs(tailPos - lastBubbleCache.tail) >= 0.5
+  ) {
+    subtitleBar.dataset.placement = placement;
+    subtitleBar.style.left = `${left}px`;
+    subtitleBar.style.top = `${top}px`;
+    if (placement === "top") {
+      subtitleBar.style.setProperty("--tail-x", `${tailPos}px`);
+    } else {
+      subtitleBar.style.setProperty("--tail-y", `${tailPos}px`);
+    }
+    lastBubbleCache = { left, top, placement, tail: tailPos };
+  }
+}
 
 // Text-driven Lip-Sync & Web Speech TTS engine (calm executive cadence!)
 const NORMAL_LINES = [
@@ -2708,7 +2969,66 @@ const SILVER_HEEL_LINES = [
   "嗯？盯着我晃鞋尖看这么久，魂都要勾走了吧。",
   "手放乖点……再乱碰鞋跟，今晚别想早走。"
 ];
-const lineCursor = { normal: 0, head: 0, bust: 0, thigh: 0, calf: 0, foot: 0, barefoot: 0, silverHeel: 0 };
+const ARMPIT_LINES = [
+  "呀……！别戳腋下，那里很怕痒的……你故意的吧？",
+  "嘶……手拿开！趁我抬着胳膊偷袭，胆子肥了是吧？",
+  "嗯……别乱挠那儿，再闹我可真生气了。"
+];
+const GLASSES_LINES = [
+  "别戳镜片，留下指纹你来给我擦？",
+  "想摘我眼镜？没戴眼镜也能看清你在摸鱼。",
+  "推眼镜这种事我自己会，手拿远点。"
+];
+const EARRING_LINES = [
+  "别拨我耳环，冰凉凉的蹭到脖子痒死了……",
+  "这对流苏可贵着呢，扯坏了拿你奖金赔？",
+  "嗯？手离我耳朵这么近干嘛，呼吸都蹭过来了。"
+];
+const FACE_LINES = [
+  "戳我脸干嘛，真把组长当软柿子捏了？",
+  "手洗干净了没就往我脸上凑？胆子不小啊。",
+  "再捏一下试试，今晚的周报多写两千字。"
+];
+const COLLARBONE_LINES = [
+  "嘶……脖子这儿很怕痒，手赶紧拿开。",
+  "锁骨也是你能随便碰的？越来越没规矩了。",
+  "凉手往颈窝贴干嘛……故意让我起鸡皮疙瘩呢？"
+];
+const HAND_LINES = [
+  "拉我手干嘛？有事说事，别动手动脚的。",
+  "嗯？偷摸我手腕？你小子最近胆子见长啊。",
+  "把手松开，这儿可还是工作时间呢。"
+];
+const FLOOR_HAND_LINES = [
+  "喂！我正撑着地呢，碰我手腕想看我摔倒啊？",
+  "嘶……别戳我撑地的手，重心都要被你弄歪了！",
+  "手拿开，再捣乱我就真压到你身上了。"
+];
+const WAIST_LINES = [
+  "呀……腰最怕别人突然碰过来，手放规矩点！",
+  "掐我腰干嘛？检查我有没有长胖吗？",
+  "嘶……腰侧很敏感，再乱碰真扣你绩效了。"
+];
+const HIP_LINES = [
+  "喂……你敢碰上司的臀部？！胆子是不是上天了？",
+  "嘶……手别往臀线那儿摸！裙子本来就贴身，你还上手？",
+  "嗯？拍我屁股是嫌这个月绩效太高了是吧？手拿开！"
+];
+const NAVEL_LINES = [
+  "唔……戳肚脐干嘛？隔着衣服也怪痒的！",
+  "喂，小腹这儿哪能乱按，你是小孩子吗？",
+  "嘶……突然点那儿吓我一跳，手拿开啦。"
+];
+const GROIN_LINES = [
+  "喂——！！你手往哪儿放呢？真不想在公司干了？！",
+  "嘶……过分了啊！再敢乱碰那儿我就叫保安了！",
+  "胆子肥得没边了是吧？手立刻给我拿开！"
+];
+const lineCursor = {
+  normal: 0, head: 0, glasses: 0, earring: 0, face: 0, collarbone: 0,
+  armpit: 0, bust: 0, hand: 0, floorHand: 0, waist: 0, hip: 0, navel: 0, groin: 0,
+  thigh: 0, calf: 0, foot: 0, barefoot: 0, silverHeel: 0
+};
 
 function nextLine(bucket, list) {
   const line = list[lineCursor[bucket] % list.length];
@@ -2792,6 +3112,7 @@ function speakLine(text) {
   state.speechTotalDur = totalDur;
   state.speechText = clean;
   subtitleBar.textContent = clean;
+  updateSpeechBubblePosition(lastStageLayout, true);
   subtitleBar.classList.add("visible");
 
   // Browser TTS voice synced cleanly to lip timeline via onstart / onboundary / onend!
@@ -2830,31 +3151,125 @@ function speakLine(text) {
   }
 }
 
-function triggerZoneReaction(zone) {
+function triggerZoneReaction(zone, opts = {}) {
   const nowS = performance.now() * 0.001;
   state._debugLockExpr = false;
   state.exprType = zone;
+  state.exprSide = typeof opts.side === "number" ? opts.side : (Math.random() > 0.5 ? 1 : -1);
   state.exprStartT = nowS;
 
   if (zone === "bust") {
     state.exprDur = 3.8;
     state.bustVY += 4.6;
-    state.bustVX += (Math.random() > 0.5 ? 1 : -1) * 2.1;
-    state.hairVX += (Math.random() > 0.5 ? 1 : -1) * 1.4;
+    state.bustVX += state.exprSide * 2.1;
+    state.hairVX += state.exprSide * 1.4;
     speakLine(nextLine("bust", SCOLD_LINES));
   } else if (zone === "head") {
     state.exprDur = 3.4;
     state.blinkAnimT = 0;
-    const side = Math.random() > 0.5 ? 1 : -1;
+    const side = state.exprSide;
     state.headDodgeVX += side * 22.0;
     state.headDodgeVY -= 10.0;
     state.hairVX += side * 2.4;
     state.hairTipVX += side * 1.8;
     speakLine(nextLine("head", HEAD_LINES));
+  } else if (zone === "glasses") {
+    state.exprDur = 3.3;
+    state.blinkAnimT = 0;
+    state.glassesGlintT = nowS;
+    state.headDodgeVY -= 6.5;
+    state.hairVX += state.exprSide * 0.8;
+    speakLine(nextLine("glasses", GLASSES_LINES));
+  } else if (zone === "earring") {
+    state.exprDur = 3.5;
+    state.blinkAnimT = 0;
+    const side = state.exprSide;
+    state.earringVX += side * 15.0;
+    state.headDodgeVX -= side * 15.0;
+    state.hairVX -= side * 1.8;
+    state.hairTipVX -= side * 1.4;
+    speakLine(nextLine("earring", EARRING_LINES));
+  } else if (zone === "face") {
+    state.exprDur = 3.4;
+    state.blinkAnimT = 0;
+    const side = state.exprSide;
+    state.headDodgeVX -= side * 18.0;
+    state.headDodgeVY -= 5.0;
+    state.hairVX -= side * 1.6;
+    speakLine(nextLine("face", FACE_LINES));
+  } else if (zone === "collarbone") {
+    state.exprDur = 3.5;
+    state.blinkAnimT = 0;
+    state.bustVY -= 1.8;
+    state.headDodgeVX += state.exprSide * 11.0;
+    state.headDodgeVY += 9.0;
+    state.hairVX += state.exprSide * 1.3;
+    speakLine(nextLine("collarbone", COLLARBONE_LINES));
+  } else if (zone === "armpit") {
+    state.exprDur = 3.6;
+    state.blinkAnimT = 0;
+    state.armpitShrugV += 8.8;
+    state.bustVY += 2.2;
+    state.bustVX -= 1.4;
+    state.headDodgeVX -= 14.0;
+    state.headDodgeVY += 7.0;
+    state.hairVX -= 1.8;
+    state.hairTipVX -= 1.5;
+    speakLine(nextLine("armpit", ARMPIT_LINES));
+  } else if (zone === "hand") {
+    state.exprDur = 3.3;
+    state.handFlinchV += opts.sub === "support" ? 9.5 : 7.2;
+    state.hairVX += state.exprSide * 1.0;
+    if (opts.sub === "support") {
+      state.blinkAnimT = 0;
+      state.bustVY += 2.0;
+      state.headDodgeVY += 8.5;
+      speakLine(nextLine("floorHand", FLOOR_HAND_LINES));
+    } else {
+      speakLine(nextLine("hand", HAND_LINES));
+    }
+  } else if (zone === "waist") {
+    state.exprDur = 3.5;
+    state.blinkAnimT = 0;
+    state.hipRecoilV += state.exprSide * 6.8;
+    state.navelTuckV += 4.2;
+    state.bustVY -= 1.5;
+    state.hairVX += state.exprSide * 1.4;
+    speakLine(nextLine("waist", WAIST_LINES));
+  } else if (zone === "hip") {
+    state.exprDur = 3.8;
+    state.blinkAnimT = 0;
+    const side = state.exprSide;
+    state.hipRecoilV += side * 9.5;
+    state.bustVY += 2.6;
+    state.headDodgeVX += side * 10.0;
+    state.hairVX += side * 1.9;
+    state.hairTipVX += side * 1.5;
+    speakLine(nextLine("hip", HIP_LINES));
+  } else if (zone === "navel") {
+    state.exprDur = 3.6;
+    state.blinkAnimT = 0;
+    state.navelTuckV += 9.2;
+    state.hipRecoilV += state.exprSide * 4.5;
+    state.bustVY += 2.0;
+    state.headDodgeVY += 9.5;
+    state.hairVX += state.exprSide * 1.2;
+    speakLine(nextLine("navel", NAVEL_LINES));
+  } else if (zone === "groin") {
+    state.exprDur = 4.0;
+    state.blinkAnimT = 0;
+    const side = state.exprSide;
+    state.hipRecoilV += side * 10.5;
+    state.navelTuckV += 6.5;
+    state.bustVY += 3.4;
+    state.headDodgeVY -= 14.0;
+    state.hairVX += side * 2.2;
+    state.hairTipVX += side * 1.8;
+    speakLine(nextLine("groin", GROIN_LINES));
   } else if (zone === "thigh") {
     state.exprDur = 3.7;
     state.blinkAnimT = 0;
-    const side = Math.random() > 0.5 ? 1 : -1;
+    const side = state.exprSide;
     state.hipRecoilV += side * 7.2;
     state.bustVY += 2.4;
     state.headDodgeVY -= 12.0;
@@ -2863,14 +3278,16 @@ function triggerZoneReaction(zone) {
   } else if (zone === "calf") {
     state.exprDur = 3.6;
     state.blinkAnimT = 0;
-    const side = Math.random() > 0.5 ? 1 : -1;
+    const side = state.exprSide;
     state.calfSwayV += side * 5.8;
     state.hairVX += side * 1.1;
     speakLine(nextLine("calf", CALF_LINES));
   } else if (zone === "foot") {
     state.exprDur = 3.5;
-    state.footTapAnimT = 0;
-    state.footTapDouble = !isPurplePose();
+    if (hasPoseFootAction()) {
+      state.footTapAnimT = 0;
+      state.footTapDouble = !isPurplePose();
+    }
     state.glanceDownUntil = nowS + 2.2;
     state.blinkAnimT = 0;
     if (state.pose === "purple_sofa" || state.pose === "purple_kneel") {
@@ -2937,6 +3354,11 @@ chkVoice.addEventListener("change", () => {
   }
 });
 
+chkShowZones.addEventListener("change", () => {
+  state.showZones = chkShowZones.checked;
+  zoneCanvas.classList.toggle("visible", state.showZones);
+});
+
 slFoot.addEventListener("input", () => {
   state.footTapAnimT = -1;
   state.autoIdle = false;
@@ -2967,40 +3389,251 @@ const posePurpleKneel = document.getElementById("posePurpleKneel");
 const posePurpleFloor = document.getElementById("posePurpleFloor");
 const btnFootTap = document.getElementById("btnFootTap");
 const lblFootSlider = document.getElementById("lblFootSlider");
+const footSliderRow = document.getElementById("footSliderRow");
 const stageHint = document.getElementById("stageHint");
 
 const POSE_UI_META = {
   crossed: {
-    btn: "前后磕鞋",
-    slider: "高跟轻点 (Foot Tap)",
-    hint: "点头部 · 点胸口 · 点大腿根 · 点小腿 · 点高跟鞋，各有专属神态与台词 · 滚轮缩放"
+    btn: "",
+    slider: "",
+    hint: "抱胸站姿：点发顶 · 眼镜 · 脸颊 · 锁骨 · 胸口 · 抱胸手 · 腰部 · 肚脐 · 臀部 · 裆部 · 大腿 · 小腿 · 红底高跟"
   },
   standard: {
-    btn: "前后磕鞋",
-    slider: "高跟轻点 (Foot Tap)",
-    hint: "点头部 · 点胸口 · 点大腿根 · 点小腿 · 点高跟鞋，各有专属神态与台词 · 滚轮缩放"
+    btn: "",
+    slider: "",
+    hint: "标准站姿：点发顶 · 眼镜 · 脸颊 · 锁骨 · 胸口 · 双手 · 腰部 · 肚脐 · 臀部 · 裆部 · 大腿 · 小腿 · 红底高跟"
   },
   sitting: {
     btn: "翘腿荡鞋",
     slider: "翘腿荡鞋 (Leg Sway)",
-    hint: "点头部 · 点胸口 · 点黑丝大腿 · 点小腿 · 点红底高跟，各有专属反应 · 滚轮缩放"
+    hint: "高管坐姿：点发顶 · 眼镜 · 脸颊 · 锁骨 · 胸口 · 扶手/搭腿手 · 腰部 · 臀部 · 黑丝大腿 · 小腿 · 红底高跟"
   },
   purple_sofa: {
     btn: "足尖轻勾",
     slider: "足尖轻勾 (Barefoot Curl)",
-    hint: "紫裙·靠沙发（黑丝光脚）：点头部 · 点胸口 · 点黑丝大腿 · 点裸足脚尖 · 滚轮缩放"
+    hint: "紫裙·靠沙发：点发顶 · 耳环 · 脸颊 · 锁骨 · 胸口 · 抱膝手 · 腰部 · 臀部 · 黑丝大腿 · 小腿 · 裸足脚尖"
   },
   purple_kneel: {
     btn: "反弓撩发",
     slider: "反弓撩发 (Arch & Hair)",
-    hint: "紫裙·跪地（黑丝光脚）：点头部 · 点胸口 · 点腰臀曲线 · 点黑丝大腿 · 点脚尖 · 滚轮缩放"
+    hint: "紫裙·跪地：点发顶 · 耳环 · 脸颊 · 锁骨 · 腋下 · 搭肩手 · 胸口 · 腰部 · 肚脐 · 臀部 · 裆部 · 大腿 · 小腿 · 脚尖"
   },
   purple_floor: {
     btn: "交叠晃鞋",
     slider: "交叠晃鞋 (Heel Sway)",
-    hint: "紫裙·坐地后撑（银黑细高跟）：点头部 · 点胸口 · 点黑丝大腿 · 点银黑高跟 · 滚轮缩放"
+    hint: "紫裙·坐地：点发顶 · 耳环 · 脸颊 · 锁骨 · 撑地/抚颈手 · 胸口 · 腰部 · 肚脐 · 臀部 · 裆部 · 大腿 · 小腿 · 银黑高跟"
   }
 };
+
+// Single source of truth for per-pose click hit-zones (ordered by priority; also powers the optional zone overlay!)
+const ZONE_COLORS = {
+  head: "#815C94", glasses: "#4F6D8A", earring: "#A85D82", face: "#C66B7A",
+  collarbone: "#B5785B", armpit: "#C85A6E", bust: "#B84C6F", hand: "#5B8278",
+  waist: "#8E6F4E", hip: "#B25078", navel: "#C46248", groin: "#A63D55",
+  thigh: "#6B5B8E", calf: "#5A6F8C", foot: "#7B4B6A"
+};
+
+const POSE_HIT_ZONES = {
+  crossed: [
+    { zone: "glasses", label: "眼镜", rects: [[0.425, 0.132, 0.575, 0.165]] },
+    { zone: "face", label: "脸颊", rects: [[0.435, 0.165, 0.565, 0.200]] },
+    { zone: "head", label: "发顶", labelUV: [0.50, 0.085], rects: [[0.355, 0.062, 0.635, 0.215]] },
+    { zone: "collarbone", label: "锁骨", rects: [[0.425, 0.200, 0.575, 0.262]] },
+    { zone: "hand", label: "抱胸手", rects: [[0.310, 0.348, 0.688, 0.398], [0.305, 0.315, 0.375, 0.355]] },
+    { zone: "bust", label: "胸口", rects: [[0.350, 0.262, 0.650, 0.352]] },
+    { zone: "navel", label: "肚脐", rects: [[0.450, 0.412, 0.550, 0.482]] },
+    { zone: "groin", label: "裆部", rects: [[0.435, 0.482, 0.565, 0.592]] },
+    { zone: "waist", label: "腰部", labelUV: [0.388, 0.436], rects: [[0.365, 0.388, 0.635, 0.414], [0.325, 0.412, 0.450, 0.460], [0.550, 0.412, 0.675, 0.460]] },
+    { zone: "hip", label: "臀部", labelUV: [0.625, 0.506], rects: [[0.305, 0.460, 0.435, 0.555], [0.565, 0.460, 0.692, 0.555]] },
+    { zone: "foot", label: "高跟鞋", rects: [[0.395, 0.895, 0.730, 0.990]] },
+    { zone: "calf", label: "小腿", rects: [[0.365, 0.680, 0.705, 0.895]] },
+    { zone: "thigh", label: "大腿", labelUV: [0.372, 0.618], rects: [[0.305, 0.555, 0.692, 0.680]] }
+  ],
+  standard: [
+    { zone: "glasses", label: "眼镜", rects: [[0.425, 0.132, 0.575, 0.165]] },
+    { zone: "face", label: "脸颊", rects: [[0.435, 0.165, 0.565, 0.200]] },
+    { zone: "head", label: "发顶", labelUV: [0.50, 0.085], rects: [[0.355, 0.062, 0.635, 0.215]] },
+    { zone: "collarbone", label: "锁骨", rects: [[0.425, 0.200, 0.575, 0.262]] },
+    { zone: "hand", label: "手部", rects: [[0.225, 0.405, 0.320, 0.565], [0.680, 0.405, 0.775, 0.565]] },
+    { zone: "bust", label: "胸口", rects: [[0.345, 0.262, 0.655, 0.372]] },
+    { zone: "navel", label: "肚脐", rects: [[0.450, 0.408, 0.550, 0.482]] },
+    { zone: "groin", label: "裆部", rects: [[0.435, 0.482, 0.565, 0.592]] },
+    { zone: "waist", label: "腰部", labelUV: [0.388, 0.434], rects: [[0.375, 0.372, 0.625, 0.410], [0.325, 0.408, 0.450, 0.460], [0.550, 0.408, 0.675, 0.460]] },
+    { zone: "hip", label: "臀部", labelUV: [0.625, 0.506], rects: [[0.305, 0.460, 0.435, 0.555], [0.565, 0.460, 0.692, 0.555]] },
+    { zone: "foot", label: "高跟鞋", rects: [[0.395, 0.895, 0.605, 0.985]] },
+    { zone: "calf", label: "小腿", rects: [[0.365, 0.680, 0.635, 0.895]] },
+    { zone: "thigh", label: "大腿", labelUV: [0.372, 0.618], rects: [[0.305, 0.555, 0.692, 0.680]] }
+  ],
+  sitting: [
+    { zone: "glasses", label: "眼镜", rects: [[0.615, 0.172, 0.738, 0.202]] },
+    { zone: "face", label: "脸颊", rects: [[0.620, 0.202, 0.732, 0.238]] },
+    { zone: "head", label: "发顶", labelUV: [0.675, 0.125], rects: [[0.550, 0.105, 0.785, 0.252]] },
+    { zone: "collarbone", label: "锁骨", rects: [[0.600, 0.238, 0.742, 0.295]] },
+    { zone: "hand", label: "手部", rects: [[0.220, 0.388, 0.385, 0.495], [0.565, 0.408, 0.735, 0.452]] },
+    { zone: "bust", label: "胸口", rects: [[0.495, 0.295, 0.790, 0.388]] },
+    { zone: "waist", label: "腰部", rects: [[0.510, 0.388, 0.755, 0.415]] },
+    { zone: "hip", label: "臀部", rects: [[0.695, 0.440, 0.788, 0.558]] },
+    { zone: "foot", label: "高跟鞋", rects: [[0.045, 0.695, 0.330, 0.840], [0.420, 0.855, 0.555, 0.968]] },
+    { zone: "calf", label: "小腿", rects: [[0.160, 0.545, 0.425, 0.740], [0.415, 0.585, 0.565, 0.855]] },
+    { zone: "thigh", label: "大腿", rects: [[0.345, 0.415, 0.750, 0.610]] }
+  ],
+  purple_sofa: [
+    { zone: "earring", label: "耳环", rects: [[0.168, 0.282, 0.208, 0.342], [0.274, 0.248, 0.315, 0.315]] },
+    { zone: "face", label: "脸颊", rects: [[0.180, 0.215, 0.282, 0.312]] },
+    { zone: "head", label: "发顶", labelUV: [0.222, 0.178], rects: [[0.100, 0.158, 0.342, 0.345]] },
+    { zone: "collarbone", label: "锁骨", rects: [[0.210, 0.312, 0.348, 0.388]] },
+    { zone: "hand", label: "抱膝手", labelUV: [0.440, 0.506], polys: [[[0.145, 0.355], [0.220, 0.355], [0.355, 0.475], [0.585, 0.482], [0.625, 0.548], [0.320, 0.525], [0.155, 0.440]]] },
+    { zone: "bust", label: "胸口", rects: [[0.245, 0.365, 0.472, 0.482]] },
+    { zone: "waist", label: "腰部", rects: [[0.245, 0.508, 0.405, 0.585]] },
+    { zone: "hip", label: "臀部", rects: [[0.252, 0.585, 0.435, 0.705]] },
+    { zone: "foot", label: "脚尖", rects: [[0.715, 0.615, 0.975, 0.735]] },
+    { zone: "calf", label: "小腿", polys: [[[0.560, 0.380], [0.700, 0.375], [0.915, 0.630], [0.750, 0.665], [0.575, 0.480]]] },
+    { zone: "thigh", label: "大腿", labelUV: [0.510, 0.585], rects: [[0.385, 0.370, 0.655, 0.680]] }
+  ],
+  purple_kneel: [
+    { zone: "earring", label: "耳环", rects: [[0.412, 0.215, 0.455, 0.280], [0.560, 0.232, 0.605, 0.295]] },
+    { zone: "face", label: "脸颊", rects: [[0.432, 0.155, 0.580, 0.265]] },
+    { zone: "armpit", label: "腋下", polys: [[[0.575, 0.285], [0.760, 0.285], [0.643, 0.415], [0.575, 0.415]]] },
+    { zone: "head", label: "发顶", labelUV: [0.520, 0.125], rects: [[0.338, 0.102, 0.688, 0.285]] },
+    { zone: "hand", label: "搭肩手", rects: [[0.205, 0.295, 0.418, 0.365]] },
+    { zone: "collarbone", label: "锁骨", rects: [[0.418, 0.265, 0.572, 0.345]] },
+    { zone: "bust", label: "胸口", rects: [[0.205, 0.345, 0.575, 0.480]] },
+    { zone: "navel", label: "肚脐", rects: [[0.368, 0.525, 0.468, 0.600]] },
+    { zone: "groin", label: "裆部", rects: [[0.320, 0.600, 0.515, 0.682]] },
+    { zone: "waist", label: "腰部", labelUV: [0.538, 0.520], rects: [[0.300, 0.480, 0.605, 0.528], [0.468, 0.528, 0.648, 0.568], [0.320, 0.528, 0.368, 0.595]] },
+    { zone: "hip", label: "臀部", labelUV: [0.655, 0.650], polys: [[[0.490, 0.568], [0.665, 0.565], [0.762, 0.635], [0.750, 0.705], [0.620, 0.765], [0.560, 0.745], [0.550, 0.665], [0.505, 0.615]]] },
+    { zone: "foot", label: "脚尖", rects: [[0.715, 0.785, 0.960, 0.905]] },
+    { zone: "thigh", label: "大腿", polys: [[[0.140, 0.680], [0.565, 0.665], [0.575, 0.825], [0.115, 0.855]]] },
+    { zone: "calf", label: "小腿", rects: [[0.105, 0.815, 0.720, 0.935]] }
+  ],
+  purple_floor: [
+    { zone: "earring", label: "耳环", rects: [[0.262, 0.215, 0.305, 0.270], [0.395, 0.228, 0.432, 0.282]] },
+    { zone: "face", label: "脸颊", rects: [[0.295, 0.165, 0.422, 0.260]] },
+    { zone: "head", label: "发顶", labelUV: [0.352, 0.136], rects: [[0.190, 0.115, 0.472, 0.282]] },
+    { zone: "hand", label: "撑地手", sub: "support", rects: [[0.035, 0.455, 0.235, 0.620]] },
+    { zone: "hand", label: "抚颈手", rects: [[0.425, 0.225, 0.575, 0.282]] },
+    { zone: "collarbone", label: "锁骨", rects: [[0.280, 0.260, 0.425, 0.332]] },
+    { zone: "bust", label: "胸口", rects: [[0.172, 0.315, 0.512, 0.435]] },
+    { zone: "navel", label: "肚脐", rects: [[0.338, 0.458, 0.442, 0.522]] },
+    { zone: "groin", label: "裆部", rects: [[0.305, 0.522, 0.432, 0.605]] },
+    { zone: "waist", label: "腰部", labelUV: [0.495, 0.466], rects: [[0.265, 0.432, 0.555, 0.462], [0.280, 0.458, 0.338, 0.522], [0.442, 0.458, 0.562, 0.502]] },
+    { zone: "hip", label: "臀部", labelUV: [0.652, 0.536], polys: [[[0.555, 0.462], [0.655, 0.470], [0.728, 0.535], [0.718, 0.605], [0.640, 0.615], [0.612, 0.545], [0.565, 0.498]]] },
+    { zone: "foot", label: "高跟鞋", rects: [[0.765, 0.650, 0.978, 0.755], [0.785, 0.780, 0.962, 0.935]] },
+    { zone: "calf", label: "小腿", polys: [[[0.495, 0.640], [0.640, 0.610], [0.865, 0.785], [0.765, 0.855], [0.510, 0.720]]] },
+    { zone: "thigh", label: "大腿", labelUV: [0.495, 0.595], rects: [[0.240, 0.495, 0.655, 0.725]] }
+  ]
+};
+
+function pointInPoly(u, v, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1];
+    const xj = poly[j][0], yj = poly[j][1];
+    if (((yi > v) !== (yj > v)) && (u < (xj - xi) * (v - yi) / ((yj - yi) || 1e-9) + xi)) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function hitTestPoseZone(pose, u, v) {
+  const list = POSE_HIT_ZONES[pose] || POSE_HIT_ZONES.crossed;
+  for (const item of list) {
+    if (item.rects) {
+      for (const r of item.rects) {
+        if (u >= r[0] && u <= r[2] && v >= r[1] && v <= r[3]) return item;
+      }
+    }
+    if (item.polys) {
+      for (const p of item.polys) {
+        if (pointInPoly(u, v, p)) return item;
+      }
+    }
+  }
+  return null;
+}
+
+function drawZoneOverlay(w, h, dpr, offsetX, offsetY, scale) {
+  if (!state.showZones) return;
+  if (zoneCanvas.width !== w || zoneCanvas.height !== h) {
+    zoneCanvas.width = w;
+    zoneCanvas.height = h;
+  }
+  zoneCtx.clearRect(0, 0, w, h);
+  const asp = getActiveAspect();
+  const toXY = (u, v) => [(u - 0.5) * asp * scale + offsetX, (v - 0.5) * scale + offsetY];
+  const list = POSE_HIT_ZONES[state.pose] || POSE_HIT_ZONES.crossed;
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+  // Draw broad zones first so fine high-priority zones sit crisp on top
+  for (let idx = list.length - 1; idx >= 0; idx--) {
+    const item = list[idx];
+    const col = ZONE_COLORS[item.zone] || "#815C94";
+    zoneCtx.save();
+    zoneCtx.strokeStyle = col;
+    zoneCtx.fillStyle = col + (isDark ? "30" : "24");
+    zoneCtx.lineWidth = Math.max(1.25, 1.4 * dpr);
+
+    let labelX = 0, labelY = 0, hasLabel = false;
+    if (item.rects) {
+      for (const r of item.rects) {
+        const [x0, y0] = toXY(r[0], r[1]);
+        const [x1, y1] = toXY(r[2], r[3]);
+        zoneCtx.fillRect(x0, y0, x1 - x0, y1 - y0);
+        zoneCtx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+        if (!hasLabel) {
+          labelX = (x0 + x1) * 0.5;
+          labelY = (y0 + y1) * 0.5;
+          hasLabel = true;
+        }
+      }
+    }
+    if (item.polys) {
+      for (const p of item.polys) {
+        zoneCtx.beginPath();
+        let sx = 0, sy = 0;
+        p.forEach(([pu, pv], pi) => {
+          const [px, py] = toXY(pu, pv);
+          sx += px; sy += py;
+          if (pi === 0) zoneCtx.moveTo(px, py);
+          else zoneCtx.lineTo(px, py);
+        });
+        zoneCtx.closePath();
+        zoneCtx.fill();
+        zoneCtx.stroke();
+        if (!hasLabel && p.length) {
+          labelX = sx / p.length;
+          labelY = sy / p.length;
+          hasLabel = true;
+        }
+      }
+    }
+    if (item.labelUV) {
+      [labelX, labelY] = toXY(item.labelUV[0], item.labelUV[1]);
+      hasLabel = true;
+    }
+    if (hasLabel) {
+      const fontSize = Math.round(11 * dpr);
+      zoneCtx.font = `600 ${fontSize}px -apple-system, "PingFang SC", sans-serif`;
+      const tw = zoneCtx.measureText(item.label).width;
+      const padX = 5 * dpr, padY = 2.5 * dpr;
+      const bx = labelX - tw * 0.5 - padX;
+      const by = labelY - fontSize * 0.55 - padY;
+      const bw = tw + padX * 2;
+      const bh = fontSize + padY * 2;
+      zoneCtx.fillStyle = isDark ? "rgba(48, 22, 28, 0.86)" : "rgba(251, 238, 226, 0.90)";
+      zoneCtx.fillRect(bx, by, bw, bh);
+      zoneCtx.strokeStyle = col;
+      zoneCtx.lineWidth = 1 * dpr;
+      zoneCtx.strokeRect(bx, by, bw, bh);
+      zoneCtx.fillStyle = isDark ? "#EDE3E7" : "#36282B";
+      zoneCtx.textAlign = "center";
+      zoneCtx.textBaseline = "middle";
+      zoneCtx.fillText(item.label, labelX, labelY);
+    }
+    zoneCtx.restore();
+  }
+}
 
 function setPose(pose) {
   state.pose = pose;
@@ -3014,8 +3647,16 @@ function setPose(pose) {
   posePurpleFloor.classList.toggle("active", pose === "purple_floor");
 
   const meta = POSE_UI_META[pose] || POSE_UI_META.crossed;
-  btnFootTap.textContent = meta.btn;
-  lblFootSlider.textContent = meta.slider;
+  const showFootAct = hasPoseFootAction(pose);
+  btnFootTap.style.display = showFootAct ? "" : "none";
+  footSliderRow.style.display = showFootAct ? "" : "none";
+  if (showFootAct) {
+    btnFootTap.textContent = meta.btn;
+    lblFootSlider.textContent = meta.slider;
+  } else {
+    state.manualFoot = 0;
+    state.footTap = 0;
+  }
   stageHint.textContent = meta.hint;
 
   if (viewPortrait.classList.contains("active")) {
@@ -3110,6 +3751,7 @@ txtSay.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("btnFootTap").addEventListener("click", () => {
+  if (!hasPoseFootAction()) return;
   state.footTapAnimT = 0;
   state.footTapDouble = !isPurplePose();
 });
@@ -3207,81 +3849,10 @@ window.addEventListener("mouseup", (e) => {
     const hitV = normY + 0.5;
     const nowS = performance.now() * 0.001;
 
-    if (state.pose === "purple_sofa") {
-      if (hitV >= 0.15 && hitV <= 0.34 && hitU >= 0.10 && hitU <= 0.35) {
-        triggerZoneReaction("head");
-      } else if (hitV >= 0.33 && hitV <= 0.50 && hitU >= 0.22 && hitU <= 0.48) {
-        triggerZoneReaction("bust");
-      } else if (hitV >= 0.60 && hitV <= 0.74 && hitU >= 0.71 && hitU <= 0.97) {
-        triggerZoneReaction("foot");
-      } else if (hitV >= 0.40 && hitV <= 0.63 && hitU >= 0.58 && hitU <= 0.85) {
-        triggerZoneReaction("calf");
-      } else if (hitV >= 0.38 && hitV <= 0.70 && hitU >= 0.35 && hitU <= 0.66) {
-        triggerZoneReaction("thigh");
-      }
-    } else if (state.pose === "purple_kneel") {
-      if (hitV >= 0.10 && hitV <= 0.28 && hitU >= 0.36 && hitU <= 0.66) {
-        triggerZoneReaction("head");
-      } else if (hitV >= 0.30 && hitV <= 0.49 && hitU >= 0.20 && hitU <= 0.62) {
-        triggerZoneReaction("bust");
-      } else if (hitV >= 0.77 && hitV <= 0.90 && hitU >= 0.72 && hitU <= 0.96) {
-        triggerZoneReaction("foot");
-      } else if (hitV >= 0.49 && hitV <= 0.74 && hitU >= 0.28 && hitU <= 0.76) {
-        triggerZoneReaction("thigh");
-      } else if (hitV >= 0.72 && hitV <= 0.93 && hitU >= 0.10 && hitU <= 0.72) {
-        triggerZoneReaction("calf");
-      }
-    } else if (state.pose === "purple_floor") {
-      if (hitV >= 0.11 && hitV <= 0.27 && hitU >= 0.20 && hitU <= 0.48) {
-        triggerZoneReaction("head");
-      } else if (hitV >= 0.28 && hitV <= 0.45 && hitU >= 0.18 && hitU <= 0.52) {
-        triggerZoneReaction("bust");
-      } else if ((hitV >= 0.78 && hitV <= 0.93 && hitU >= 0.78 && hitU <= 0.96) || (hitV >= 0.64 && hitV <= 0.76 && hitU >= 0.78 && hitU <= 0.98)) {
-        triggerZoneReaction("foot");
-      } else if (hitV >= 0.64 && hitV <= 0.82 && hitU >= 0.52 && hitU <= 0.86) {
-        triggerZoneReaction("calf");
-      } else if (hitV >= 0.45 && hitV <= 0.73 && hitU >= 0.24 && hitU <= 0.74) {
-        triggerZoneReaction("thigh");
-      }
-    } else if (state.pose === "sitting") {
-      // Sitting pose UV zones (measured on 756x1344 body_sitting.png + head_full.png):
-      if (hitV >= 0.085 && hitV < 0.255 && hitU >= 0.53 && hitU <= 0.80) {
-        triggerZoneReaction("head");
-      } else if (hitV >= 0.255 && hitV <= 0.405 && hitU >= 0.46 && hitU <= 0.83) {
-        triggerZoneReaction("bust");
-      } else if (
-        (hitV >= 0.680 && hitV <= 0.845 && hitU >= 0.04 && hitU <= 0.34) ||
-        (hitV >= 0.855 && hitV <= 0.975 && hitU >= 0.40 && hitU <= 0.56)
-      ) {
-        // Giant foreground dangling red-sole stiletto OR lower supporting stiletto
-        triggerZoneReaction("foot");
-      } else if (
-        (hitV >= 0.545 && hitV <= 0.745 && hitU >= 0.16 && hitU <= 0.43) ||
-        (hitV >= 0.585 && hitV <= 0.855 && hitU >= 0.41 && hitU <= 0.57)
-      ) {
-        // Dangling crossed black-stocking calf OR supporting vertical calf
-        triggerZoneReaction("calf");
-      } else if (hitV >= 0.405 && hitV <= 0.605 && hitU >= 0.34 && hitU <= 0.79) {
-        // Crossed upper thigh & high-slit purple-grey pencil skirt
-        triggerZoneReaction("thigh");
-      }
-    } else {
-      if (hitV >= 0.05 && hitV < 0.225 && hitU >= 0.32 && hitU <= 0.68) {
-        // Clicked head / purple hair -> annoyed "don't mess my hair" dodge + hair wave + line
-        triggerZoneReaction("head");
-      } else if (hitV >= 0.225 && hitV <= 0.405 && hitU >= 0.30 && hitU <= 0.70) {
-        // Clicked bust area -> soft bust bounce + scolding alluring gaze + blush + teasing line
-        triggerZoneReaction("bust");
-      } else if (hitV > 0.405 && hitV <= 0.675 && hitU >= 0.28 && hitU <= 0.72) {
-        // Clicked upper thigh / high-slit skirt -> startled wide eyes + strong blush + hip recoil + line
-        triggerZoneReaction("thigh");
-      } else if (hitV > 0.675 && hitV <= 0.880 && hitU >= 0.32 && hitU <= 0.72) {
-        // Clicked black-stocking calves -> playful asymmetric brow raise + faint smile + calf sway + line
-        triggerZoneReaction("calf");
-      } else if (hitV > 0.880 && hitV <= 0.998 && hitU >= 0.34 && hitU <= 0.76) {
-        // Clicked red-sole stiletto heels -> aloof superior gaze + crisp front-back double heel tap + line
-        triggerZoneReaction("foot");
-      }
+    const hit = hitTestPoseZone(state.pose, hitU, hitV);
+    if (hit) {
+      const side = hitU >= 0.5 ? 1 : -1;
+      triggerZoneReaction(hit.zone, { side, sub: hit.sub });
     }
   }
 });
@@ -3412,7 +3983,7 @@ function stepExecutiveDirector(now, dt, isSpeaking, exprEnv) {
     out.gazeX = -b.side * 0.32 * env;
     out.gazeY = 0.16 * env;
     out.browLift = 0.30 * env;
-    if (!b.triggeredTap && u > 0.22 && state.footTapAnimT < 0) {
+    if (hasPoseFootAction() && !b.triggeredTap && u > 0.22 && state.footTapAnimT < 0) {
       b.triggeredTap = true;
       state.footTapAnimT = 0;
       state.footTapDouble = false;
@@ -3499,15 +4070,43 @@ function frame() {
     : 0;
   if (!state._debugLockExpr) {
     const tBlush = state.exprType === "bust" ? exprEnv * 1.0
+      : state.exprType === "groin" ? exprEnv * 1.0
+      : state.exprType === "hip" ? exprEnv * 0.94
+      : state.exprType === "armpit" ? exprEnv * 0.92
       : state.exprType === "thigh" ? exprEnv * 0.88
+      : state.exprType === "navel" ? exprEnv * 0.86
+      : state.exprType === "collarbone" ? exprEnv * 0.78
+      : state.exprType === "waist" ? exprEnv * 0.72
+      : state.exprType === "face" ? exprEnv * 0.65
+      : state.exprType === "earring" ? exprEnv * 0.55
+      : state.exprType === "hand" ? exprEnv * 0.38
       : state.exprType === "head" ? exprEnv * 0.32
       : state.exprType === "calf" ? exprEnv * 0.24
       : 0;
-    const tScold = state.exprType === "bust" ? exprEnv : 0;
-    const tSurprise = state.exprType === "thigh" ? exprEnv : 0;
-    const tSmirk = state.exprType === "calf" ? exprEnv : 0;
+    const tScold = state.exprType === "bust" ? exprEnv
+      : state.exprType === "hip" ? exprEnv * 0.78
+      : state.exprType === "armpit" ? exprEnv * 0.65
+      : state.exprType === "collarbone" ? exprEnv * 0.55
+      : state.exprType === "groin" ? exprEnv * 0.50
+      : state.exprType === "earring" ? exprEnv * 0.45
+      : state.exprType === "glasses" ? exprEnv * 0.35
+      : 0;
+    const tSurprise = state.exprType === "thigh" ? exprEnv
+      : state.exprType === "groin" ? exprEnv * 0.85
+      : state.exprType === "navel" ? exprEnv * 0.75
+      : state.exprType === "hip" ? exprEnv * 0.45
+      : state.exprType === "waist" ? exprEnv * 0.45
+      : 0;
+    const tSmirk = state.exprType === "calf" ? exprEnv
+      : state.exprType === "glasses" ? exprEnv * 0.70
+      : state.exprType === "hand" ? exprEnv * 0.65
+      : 0;
     const tCool = state.exprType === "foot" ? exprEnv : 0;
-    const tPout = state.exprType === "head" ? exprEnv : 0;
+    const tPout = state.exprType === "head" ? exprEnv
+      : state.exprType === "face" ? exprEnv * 0.80
+      : state.exprType === "armpit" ? exprEnv * 0.55
+      : state.exprType === "waist" ? exprEnv * 0.40
+      : 0;
     const eLerp = 1 - Math.exp(-10.5 * dt);
     state.blush += (tBlush - state.blush) * (1 - Math.exp(-8 * dt));
     state.scoldSquint += (tScold - state.scoldSquint) * eLerp;
@@ -3552,6 +4151,46 @@ function frame() {
       tAX += exprEnv * -7.0;
       tAY += exprEnv * -5.5;
       tAZ += exprEnv * -6.5;
+    } else if (state.exprType === "glasses") {
+      tAX += exprEnv * 3.0;
+      tAY += exprEnv * -6.5;
+      tAZ += exprEnv * 4.5;
+    } else if (state.exprType === "earring") {
+      tAX += exprEnv * -6.5 * state.exprSide;
+      tAY += exprEnv * 3.0;
+      tAZ += exprEnv * 8.5 * state.exprSide;
+    } else if (state.exprType === "face") {
+      tAX += exprEnv * -8.5 * state.exprSide;
+      tAY += exprEnv * -2.5;
+      tAZ += exprEnv * 6.0 * state.exprSide;
+    } else if (state.exprType === "collarbone") {
+      tAX += exprEnv * 5.5 * state.exprSide;
+      tAY += exprEnv * 7.0;
+      tAZ += exprEnv * -8.0 * state.exprSide;
+    } else if (state.exprType === "armpit") {
+      tAX += exprEnv * 8.5;
+      tAY += exprEnv * 5.5;
+      tAZ += exprEnv * -9.5;
+    } else if (state.exprType === "hand") {
+      tAX += exprEnv * 5.0 * state.exprSide;
+      tAY += exprEnv * 6.0;
+      tAZ += exprEnv * -5.0 * state.exprSide;
+    } else if (state.exprType === "waist") {
+      tAX += exprEnv * 6.0 * state.exprSide;
+      tAY += exprEnv * 8.0;
+      tAZ += exprEnv * -7.0 * state.exprSide;
+    } else if (state.exprType === "hip") {
+      tAX += exprEnv * 9.5 * state.exprSide;
+      tAY += exprEnv * 4.5;
+      tAZ += exprEnv * -7.5 * state.exprSide;
+    } else if (state.exprType === "navel") {
+      tAX += exprEnv * -4.0;
+      tAY += exprEnv * 10.5;
+      tAZ += exprEnv * 6.5;
+    } else if (state.exprType === "groin") {
+      tAX += exprEnv * 6.5 * state.exprSide;
+      tAY += exprEnv * 13.0;
+      tAZ += exprEnv * -7.5 * state.exprSide;
     } else if (state.exprType === "thigh") {
       tAX += exprEnv * 5.0;
       tAY += exprEnv * 11.5;
@@ -3602,6 +4241,16 @@ function frame() {
     tGazeY += state.saccY + beatOut.gazeY;
     if (exprEnv > 0.05) {
       if (state.exprType === "bust") { tGazeX += 0.22 * exprEnv; tGazeY -= 0.12 * exprEnv; }
+      else if (state.exprType === "glasses") { tGazeY -= 0.18 * exprEnv; }
+      else if (state.exprType === "earring") { tGazeX += 0.38 * state.exprSide * exprEnv; tGazeY += 0.15 * exprEnv; }
+      else if (state.exprType === "face") { tGazeX += 0.32 * state.exprSide * exprEnv; }
+      else if (state.exprType === "collarbone") { tGazeY += 0.30 * exprEnv; }
+      else if (state.exprType === "armpit") { tGazeX += 0.42 * exprEnv; tGazeY += 0.28 * exprEnv; }
+      else if (state.exprType === "hand") { tGazeX += 0.25 * state.exprSide * exprEnv; tGazeY += 0.32 * exprEnv; }
+      else if (state.exprType === "waist") { tGazeX += 0.24 * state.exprSide * exprEnv; tGazeY += 0.36 * exprEnv; }
+      else if (state.exprType === "hip") { tGazeX += 0.46 * state.exprSide * exprEnv; tGazeY += 0.24 * exprEnv; }
+      else if (state.exprType === "navel") { tGazeY += 0.45 * exprEnv; }
+      else if (state.exprType === "groin") { tGazeY += 0.56 * exprEnv; }
       else if (state.exprType === "thigh") { tGazeY += 0.48 * exprEnv; }
       else if (state.exprType === "foot") { tGazeX -= 0.32 * exprEnv; tGazeY += 0.45 * exprEnv; }
       else if (state.exprType === "calf") { tGazeX += 0.28 * exprEnv; tGazeY += 0.24 * exprEnv; }
@@ -3690,15 +4339,27 @@ function frame() {
   state.calfSwayV += (-state.calfSway * kCalf - state.calfSwayV * dCalf) * dt;
   state.calfSway += state.calfSwayV * dt;
 
+  const kPit = 76.0, dPit = 6.2;
+  state.armpitShrugV += (-state.armpitShrug * kPit - state.armpitShrugV * dPit) * dt;
+  state.armpitShrug += state.armpitShrugV * dt;
+
+  const kNav = 96.0, dNav = 7.0;
+  state.navelTuckV += (-state.navelTuck * kNav - state.navelTuckV * dNav) * dt;
+  state.navelTuck += state.navelTuckV * dt;
+
+  const kHand = 82.0, dHand = 6.8;
+  state.handFlinchV += (-state.handFlinch * kHand - state.handFlinchV * dHand) * dt;
+  state.handFlinch += state.handFlinchV * dt;
+
   const kDodge = 85.0, dDodge = 9.5;
   state.headDodgeVX += (-state.headDodgeX * kDodge - state.headDodgeVX * dDodge) * dt;
   state.headDodgeVY += (-state.headDodgeY * kDodge - state.headDodgeVY * dDodge) * dt;
   state.headDodgeX += state.headDodgeVX * dt;
   state.headDodgeY += state.headDodgeVY * dt;
 
-  // Pose-aware primary action timing (crisp heel-tap on OL poses; sensual smooth wave on purple poses!)
-  let footTarget = state.manualFoot;
-  if (state.autoIdle && !prefersReduced && !isPurplePose()) {
+  // Pose-aware primary action timing (dangling leg sway on sitting; sensual smooth wave on purple poses; none on standing)
+  let footTarget = hasPoseFootAction() ? state.manualFoot : 0;
+  if (state.autoIdle && !prefersReduced && state.pose === "sitting") {
     if (now >= state.nextFootTapAt && state.footTapAnimT < 0) {
       state.footTapAnimT = 0;
       state.footTapDouble = Math.random() < 0.5;
@@ -3794,6 +4455,8 @@ function frame() {
     const offsetX = w * 0.5 + state.panX * baseScale;
     const offsetY = h * 0.52 + state.panY * baseScale;
     const ex = state.explode;
+    lastStageLayout = { w, h, dpr, offsetX, offsetY, scale: baseScale };
+    updateSpeechBubblePosition(lastStageLayout, false);
 
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     const wireColor = isDark ? [0.78, 0.68, 0.77, 0.45] : [0.51, 0.36, 0.58, 0.42];
@@ -3890,12 +4553,9 @@ function frame() {
         const rightFootX = ((state.pose === "crossed" ? 0.668 : 0.552) - 0.5) * ASPECT;
         const leftFootY = 0.968 - 0.5;
         const rightFootY = (state.pose === "crossed" ? 0.978 : 0.968) - 0.5;
-        // Left grounded shadow
+        // Left & right grounded stiletto shadows (standing shoes stay cleanly planted on floor)
         drawFloorShadow(leftFootX, leftFootY, 0.050, 0.014, shCol, w, h, offsetX, offsetY, baseScale);
-        // Right tapping shoe shadow softens & expands slightly as heel lifts off floor!
-        const ft = state.footTap;
-        const rCol = [shCol[0], shCol[1], shCol[2], shCol[3] * (1.0 - ft * 0.45)];
-        drawFloorShadow(rightFootX + ft * 0.004, rightFootY + ft * 0.003, 0.052 * (1.0 + ft * 0.28), 0.015 * (1.0 + ft * 0.30), rCol, w, h, offsetX, offsetY, baseScale);
+        drawFloorShadow(rightFootX, rightFootY, 0.052, 0.015, shCol, w, h, offsetX, offsetY, baseScale);
       }
     }
 
@@ -4020,7 +4680,9 @@ function frame() {
 
     // Layer 3.5: Independent 3D Parallax Silver Half-Rim Glasses + Dynamic Metallic Sheen (always crisp ON TOP of eyes & blink!)
     updateSubHeadMesh(glassesMesh, headBaseOpts, { extraExplodeX: 0.36 * ex, isGlasses: true });
-    const glintPos = (state.angleX / 30.0) * 0.85 + (state.angleY / 30.0) * 0.35;
+    const glintElapsed = now - state.glassesGlintT;
+    const glintSweep = (glintElapsed >= 0 && glintElapsed < 0.75) ? Math.sin((glintElapsed / 0.75) * Math.PI * 2.0) * 1.15 : 0;
+    const glintPos = (state.angleX / 30.0) * 0.85 + (state.angleY / 30.0) * 0.35 + glintSweep;
     drawTexturedMesh(glassesMesh, textures.glasses, 1.0, w, h, offsetX, offsetY, baseScale, 0, 0, 0, glintPos);
     if (state.showMesh) {
       drawWireframe(glassesMesh, wireColor, w, h, offsetX, offsetY, baseScale);
@@ -4038,6 +4700,7 @@ function frame() {
 
     updateExplodeTagPositions(w, h, dpr, offsetX, offsetY, baseScale, ex);
     } // end OL poses branch
+    drawZoneOverlay(w, h, dpr, offsetX, offsetY, baseScale);
   }
 
   requestAnimationFrame(frame);
