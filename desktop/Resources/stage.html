@@ -33,7 +33,7 @@
     height: 100%;
     overflow: hidden;
     background: transparent !important;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     user-select: none;
     -webkit-user-select: none;
@@ -181,6 +181,8 @@
     try {
       if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.touchMe) {
         window.webkit.messageHandlers.touchMe.postMessage(payload);
+      } else if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
+        window.chrome.webview.postMessage(payload);
       }
     } catch (_) {}
   }

@@ -1,0 +1,58 @@
+name: Build Windows Portable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "desktop-win/**"
+      - "desktop/Resources/stage.html"
+      - "parts/**"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+          cache: true
+          cache-dependency-path: desktop-win/packages.lock.json
+
+      - name: Build and package self-contained green zip
+        shell: pwsh
+        run: ./desktop-win/build_win.ps1 -Configuration Release -Runtime win-x64
+
+      - name: Verify staged assets
+        shell: pwsh
+        run: |
+          $exe = "desktop-win/dist/TouchMe/TouchMe.exe"
+          $html = "desktop-win/dist/TouchMe/Resources/stage.html"
+          $pngCount = (Get-ChildItem -Recurse -File "desktop-win/dist/TouchMe/Resources/parts" -Filter *.png).Count
+          if (-not (Test-Path $exe)) { throw "Missing TouchMe.exe" }
+          if (-not (Test-Path $html)) { throw "Missing stage.html" }
+          if ($pngCount -ne 54) { throw "Expected 54 PNG parts, found $pngCount" }
+          Write-Host "Verified TouchMe.exe, stage.html, and $pngCount PNG parts."
+
+      - name: Upload Windows portable zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TouchMe-win-x64
+          path: desktop-win/dist/TouchMe-win-x64.zip
+          retention-days: 30
+          if-no-files-found: error

@@ -1,3 +1,6 @@
 /desktop/.build/
 /desktop/build/
+/desktop-win/bin/
+/desktop-win/obj/
+/desktop-win/dist/
 .DS_Store
