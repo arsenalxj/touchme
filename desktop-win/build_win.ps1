@@ -122,6 +122,19 @@ foreach ($part in $RequiredParts) {
     Copy-Item -Force $src $dst
 }
 
+$VoiceSrcDir = Join-Path $ProjectRoot "parts/voice"
+if (Test-Path $VoiceSrcDir) {
+    $VoiceDstDir = Join-Path $PartsDst "voice"
+    New-Item -ItemType Directory -Force -Path $VoiceDstDir | Out-Null
+    Copy-Item -Force (Join-Path $VoiceSrcDir "*.mp3") $VoiceDstDir
+    $VoiceManifest = Join-Path $VoiceSrcDir "voice_manifest.json"
+    if (Test-Path $VoiceManifest) {
+        Copy-Item -Force $VoiceManifest $VoiceDstDir
+    }
+    $voiceCount = (Get-ChildItem -File $VoiceDstDir -Filter *.mp3).Count
+    Write-Host "==> Staged $voiceCount voice MP3 clips."
+}
+
 $ExePath = Join-Path $StageRoot "TouchMe.exe"
 if (-not (Test-Path $ExePath)) {
     throw "Expected executable not found at $ExePath"

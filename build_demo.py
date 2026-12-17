@@ -2950,95 +2950,98 @@ const NORMAL_LINES = [
   "看够了吗？今天的方案可还没交。"
 ];
 const HEAD_LINES = [
-  "喂，别随便乱摸上司的头发，发型弄乱了你赔吗？",
-  "摸头？你小子……是把我当小姑娘哄呢？",
-  "手拿开，再碰就把这周的报表全交给你写。"
+  "别乱摸我头发嘛，弄乱你赔喔。",
+  "干嘛摸头啦，把我当小女生哄喔。",
+  "手拿开啦，发型弄乱会生气的喔。"
 ];
 const SCOLD_LINES = [
-  "喂……你的眼睛，在往哪儿看呢？",
-  "手别乱碰……胆子倒是不小啊。",
-  "嗯？再乱点的话，今晚留下来加班。"
+  "手这么不乖，上班时间也敢乱碰喔。",
+  "眼睛往哪看呢，再乱碰今晚别想走喔。",
+  "轻一点嘛，胆子真是越来越大了啦。"
 ];
 const THIGH_LINES = [
-  "嘶……你手往哪儿放呢？开叉这儿也是你能碰的？",
-  "胆子越来越肥了啊……手再往上挪一寸试试？",
-  "嗯？工作时间动手动脚，是不想在公司混了吗？"
+  "干嘛啦，裙摆这里手还想往上摸喔。",
+  "胆子好大呢，手再往上挪一寸试试嘛。",
+  "上班时间动手动脚，这么不老实喔。"
 ];
 const CALF_LINES = [
-  "怎么，黑丝有这么好看？眼睛都快贴上去了。",
-  "盯着我腿看半天了，方案想出几个字啦？",
-  "呵……挺诚实嘛，不过光看不干活可不行。"
+  "黑丝这么好看喔，眼睛都挪不开了啦。",
+  "盯着我腿看半天，方案想出来没啦。",
+  "挺诚实的嘛，光看不干活可不行喔。"
 ];
 const FOOT_LINES = [
-  "蹲那么低干嘛？想替我擦这双红底高跟鞋吗？",
-  "别碰鞋跟，踩到你手我可不负责。",
-  "怎么，连我的高跟鞋都不放过？真是拿你没办法。"
+  "蹲这么低干嘛啦，帮我擦红底高跟鞋喔。",
+  "别碰鞋跟嘛，踩到你手我不负责喔。",
+  "连高跟鞋都不放过，真拿你没办法呢。"
 ];
 const BAREFOOT_LINES = [
-  "嗯……黑丝脚尖你也敢碰？手挺不老实啊。",
-  "别乱挠脚心……小心我一脚蹬你脸上。",
-  "呵，脱了高跟鞋就这么让你移不开眼吗？"
+  "脱了高跟鞋，黑丝脚尖你也惦记喔。",
+  "别乱挠脚心啦，小心我踢你喔。",
+  "黑丝脚尖也敢碰，手真不老实呢。"
 ];
 const SILVER_HEEL_LINES = [
-  "这双银黑细高跟可比公司那双还尖，碰坏了你赔？",
-  "嗯？盯着我晃鞋尖看这么久，魂都要勾走了吧。",
-  "手放乖点……再乱碰鞋跟，今晚别想早走。"
+  "这双银黑细高跟很尖喔，碰坏你赔啦。",
+  "盯着我晃鞋尖看这么久，魂都要勾走啦。",
+  "手放乖一点嘛，再碰鞋跟今晚别想走喔。"
 ];
 const ARMPIT_LINES = [
-  "呀……！别戳腋下，那里很怕痒的……你故意的吧？",
-  "嘶……手拿开！趁我抬着胳膊偷袭，胆子肥了是吧？",
-  "嗯……别乱挠那儿，再闹我可真生气了。"
+  "别戳腋下嘛，那里最怕痒了啦。",
+  "趁我抬胳膊偷袭，你故意的吧，坏死了啦。",
+  "不要挠那里啦，再闹真的要生气喔。"
 ];
 const GLASSES_LINES = [
-  "别戳镜片，留下指纹你来给我擦？",
-  "想摘我眼镜？没戴眼镜也能看清你在摸鱼。",
-  "推眼镜这种事我自己会，手拿远点。"
+  "别戳镜片嘛，留指纹你帮我擦喔。",
+  "想摘我眼镜喔，没戴也看得清你呢。",
+  "推眼镜我自己会啦，手拿远一点嘛。"
 ];
 const EARRING_LINES = [
-  "别拨我耳环，冰凉凉的蹭到脖子痒死了……",
-  "这对流苏可贵着呢，扯坏了拿你奖金赔？",
-  "嗯？手离我耳朵这么近干嘛，呼吸都蹭过来了。"
+  "别拨耳环嘛，冰冰凉凉好痒了啦。",
+  "离我耳朵这么近，呼吸都蹭过来啦。",
+  "这对耳环很贵呢，扯坏拿你奖金赔喔。"
 ];
 const FACE_LINES = [
-  "戳我脸干嘛，真把组长当软柿子捏了？",
-  "手洗干净了没就往我脸上凑？胆子不小啊。",
-  "再捏一下试试，今晚的周报多写两千字。"
+  "干嘛戳我脸啦，把我当软柿子捏喔。",
+  "手洗干净了没，就往我脸上凑嘛。",
+  "再捏一下试试，今晚周报多写一点喔。"
 ];
 const COLLARBONE_LINES = [
-  "嘶……脖子这儿很怕痒，手赶紧拿开。",
-  "锁骨也是你能随便碰的？越来越没规矩了。",
-  "凉手往颈窝贴干嘛……故意让我起鸡皮疙瘩呢？"
+  "别碰锁骨嘛，那里最怕痒了啦。",
+  "手凉凉的贴颈窝，故意让我起鸡皮疙瘩喔。",
+  "锁骨也随便碰，越来越没规矩了啦。"
 ];
 const HAND_LINES = [
-  "拉我手干嘛？有事说事，别动手动脚的。",
-  "嗯？偷摸我手腕？你小子最近胆子见长啊。",
-  "把手松开，这儿可还是工作时间呢。"
+  "拉我手干嘛啦，有事说事嘛。",
+  "偷摸我手腕喔，最近胆子见长了啦。",
+  "先把手松开嘛，现在还是上班时间呢。"
 ];
 const FLOOR_HAND_LINES = [
-  "喂！我正撑着地呢，碰我手腕想看我摔倒啊？",
-  "嘶……别戳我撑地的手，重心都要被你弄歪了！",
-  "手拿开，再捣乱我就真压到你身上了。"
+  "我正撑着地呢，碰我手腕想看我摔喔。",
+  "别戳我撑地的手啦，重心都要歪了啦。",
+  "手拿开嘛，再捣乱我就压你身上喔。"
 ];
 const WAIST_LINES = [
-  "呀……腰最怕别人突然碰过来，手放规矩点！",
-  "掐我腰干嘛？检查我有没有长胖吗？",
-  "嘶……腰侧很敏感，再乱碰真扣你绩效了。"
+  "轻一点嘛，别碰腰，那里很痒了啦。",
+  "干嘛掐我腰啦，检查我有没有胖喔。",
+  "腰侧很敏感呢，再乱碰扣你绩效喔。"
 ];
 const HIP_LINES = [
-  "喂……你敢碰上司的臀部？！胆子是不是上天了？",
-  "嘶……手别往臀线那儿摸！裙子本来就贴身，你还上手？",
-  "嗯？拍我屁股是嫌这个月绩效太高了是吧？手拿开！"
+  "别往那里摸啦，裙子这么贴身呢。",
+  "连上司那里也敢碰，胆子上天了啦。",
+  "手放乖一点嘛，真不怕扣绩效喔。"
 ];
 const NAVEL_LINES = [
-  "唔……戳肚脐干嘛？隔着衣服也怪痒的！",
-  "喂，小腹这儿哪能乱按，你是小孩子吗？",
-  "嘶……突然点那儿吓我一跳，手拿开啦。"
+  "干嘛戳肚脐啦，隔着衣服也很痒呢。",
+  "小腹哪里能乱按嘛，像小朋友一样喔。",
+  "突然点那里吓一跳，手拿开好不好。"
 ];
 const GROIN_LINES = [
-  "喂——！！你手往哪儿放呢？真不想在公司干了？！",
-  "嘶……过分了啊！再敢乱碰那儿我就叫保安了！",
-  "胆子肥得没边了是吧？手立刻给我拿开！"
+  "手往哪放呢，真的不想在公司干了啦。",
+  "太过分了啦，再乱碰我要叫保安喔。",
+  "胆子越来越大呢，手立刻拿开啦。"
 ];
+const VOICE_MANIFEST = __VOICE_MANIFEST_JSON__;
+let currentVoiceAudio = null;
+let currentVoiceEnv = null;
 const lineCursor = {
   normal: 0, head: 0, glasses: 0, earring: 0, face: 0, collarbone: 0,
   armpit: 0, bust: 0, hand: 0, floorHand: 0, waist: 0, hip: 0, navel: 0, groin: 0,
@@ -3046,9 +3049,10 @@ const lineCursor = {
 };
 
 function nextLine(bucket, list) {
-  const line = list[lineCursor[bucket] % list.length];
+  const idx = lineCursor[bucket] % list.length;
+  const text = list[idx];
   lineCursor[bucket]++;
-  return line;
+  return { text, voiceKey: bucket === "normal" ? null : `${bucket}_${idx}` };
 }
 
 // Compact zero-dependency Chinese AIUEO + bilabial/nasal viseme map (adapted from LangCore viseme.ts)
@@ -3117,20 +3121,63 @@ function buildTimelineForText(text) {
   return { tl, totalDur: cursor + 0.22 };
 }
 
-function speakLine(text) {
-  const clean = (text || "").trim();
+function stopDemoVoiceAudio() {
+  if (currentVoiceAudio) {
+    try { currentVoiceAudio.pause(); } catch (_) {}
+    currentVoiceAudio = null;
+  }
+  currentVoiceEnv = null;
+}
+
+function speakLine(input, explicitVoiceKey = null) {
+  const rawText = typeof input === "string" ? input : (input && input.text) || "";
+  const voiceKey = explicitVoiceKey || (input && typeof input === "object" ? input.voiceKey : null) || null;
+  const clean = rawText.trim();
   if (!clean) return;
+  stopDemoVoiceAudio();
   const { tl, totalDur } = buildTimelineForText(clean);
+  const clip = voiceKey && VOICE_MANIFEST && VOICE_MANIFEST.clips ? VOICE_MANIFEST.clips[voiceKey] : null;
+  if (clip && clip.dur > 0 && totalDur > 0) {
+    const scale = clip.dur / totalDur;
+    for (let i = 0; i < tl.length; i++) {
+      tl[i].start *= scale;
+      tl[i].end *= scale;
+    }
+    currentVoiceEnv = Array.isArray(clip.env) && clip.env.length > 0 ? clip.env : null;
+    state.speechTotalDur = clip.dur + 0.14;
+  } else {
+    currentVoiceEnv = null;
+    state.speechTotalDur = totalDur;
+  }
   state.manualMouth = null; // Each new line takes back automatic lip-sync.
   state.speechTimeline = tl;
   state.speechStartT = performance.now() * 0.001;
-  state.speechTotalDur = totalDur;
   state.speechText = clean;
   subtitleBar.textContent = clean;
   updateSpeechBubblePosition(lastStageLayout, true);
   subtitleBar.classList.add("visible");
 
-  // Browser TTS voice synced cleanly to lip timeline via onstart / onboundary / onend!
+  if (state.voiceEnabled && voiceKey && clip) {
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      const a = new Audio(`parts/voice/${voiceKey}.mp3`);
+      a.volume = 0.96;
+      currentVoiceAudio = a;
+      a.onplay = () => {
+        if (currentVoiceAudio !== a) return;
+        state.speechStartT = performance.now() * 0.001;
+      };
+      a.onended = () => {
+        if (currentVoiceAudio !== a) return;
+        state.speechTotalDur = Math.min(state.speechTotalDur, performance.now() * 0.001 - state.speechStartT + 0.12);
+        currentVoiceAudio = null;
+      };
+      a.play().catch(() => {});
+      return;
+    } catch (_) {}
+  }
+
+  // Browser TTS fallback for custom text input
   if (state.voiceEnabled && "speechSynthesis" in window) {
     try {
       window.speechSynthesis.cancel();
@@ -3364,8 +3411,9 @@ slMouth.addEventListener("input", () => {
 
 chkVoice.addEventListener("change", () => {
   state.voiceEnabled = chkVoice.checked;
-  if (!state.voiceEnabled && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+  if (!state.voiceEnabled) {
+    stopDemoVoiceAudio();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
 });
 
@@ -3789,6 +3837,7 @@ document.getElementById("btnReset").addEventListener("click", () => {
   state.exprStartT = -10;
   state.footTapAnimT = -1;
   subtitleBar.classList.remove("visible");
+  stopDemoVoiceAudio();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   state.physicsScale = 1.0;
   slPhysics.value = "1.0";
@@ -4334,9 +4383,22 @@ function frame() {
         }
       }
     }
-    mouthTarget = mMax;
+    if (currentVoiceEnv && currentVoiceEnv.length > 0) {
+      const fps = (VOICE_MANIFEST && VOICE_MANIFEST.fps) || 30;
+      const fi = speakElapsed * fps;
+      const i0 = Math.floor(fi);
+      if (i0 >= 0 && i0 < currentVoiceEnv.length) {
+        const v0 = currentVoiceEnv[i0] / 100.0;
+        const v1 = currentVoiceEnv[Math.min(i0 + 1, currentVoiceEnv.length - 1)] / 100.0;
+        mouthTarget = Math.min(1.0, (v0 + (v1 - v0) * (fi - i0)) * 0.94);
+      } else {
+        mouthTarget = 0;
+      }
+    } else {
+      mouthTarget = mMax;
+    }
   }
-  state.mouth += (mouthTarget - state.mouth) * (1 - Math.exp(-13 * dt));
+  state.mouth += (mouthTarget - state.mouth) * (1 - Math.exp(-16 * dt));
   state.mouthForm += (formTarget - state.mouthForm) * (1 - Math.exp(-9 * dt));
 
   // Dedicated Bust, Hip-Recoil, Calf-Sway & Head-Dodge 2nd-order Spring-Dampers
@@ -4837,6 +4899,9 @@ def main():
     html = html.replace("__HEAD_V2_MANIFEST_JSON__", manifest_json)
     html = html.replace("__PURPLE_POSES_MANIFEST_JSON__", purple_manifest_json)
     html = html.replace("__PURPLE_EYE_ASSETS_JSON__", purple_eye_assets_json)
+    voice_manifest_path = PARTS_DIR / "voice" / "voice_manifest.json"
+    voice_manifest_json = voice_manifest_path.read_text(encoding="utf-8") if voice_manifest_path.exists() else "{}"
+    html = html.replace("__VOICE_MANIFEST_JSON__", voice_manifest_json)
     with open(OUT_HTML, "w", encoding="utf-8") as f:
         f.write(html)
     size_kb = OUT_HTML.stat().st_size / 1024

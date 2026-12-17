@@ -44,10 +44,12 @@ jobs:
           $exe = "desktop-win/dist/TouchMe/TouchMe.exe"
           $html = "desktop-win/dist/TouchMe/Resources/stage.html"
           $pngCount = (Get-ChildItem -Recurse -File "desktop-win/dist/TouchMe/Resources/parts" -Filter *.png).Count
+          $mp3Count = (Get-ChildItem -Recurse -File "desktop-win/dist/TouchMe/Resources/parts/voice" -Filter *.mp3).Count
           if (-not (Test-Path $exe)) { throw "Missing TouchMe.exe" }
           if (-not (Test-Path $html)) { throw "Missing stage.html" }
           if ($pngCount -ne 54) { throw "Expected 54 PNG parts, found $pngCount" }
-          Write-Host "Verified TouchMe.exe, stage.html, and $pngCount PNG parts."
+          if ($mp3Count -ne 54) { throw "Expected 54 MP3 voice clips, found $mp3Count" }
+          Write-Host "Verified TouchMe.exe, stage.html, $pngCount PNG parts, and $mp3Count voice clips."
 
       - name: Upload Windows portable zip artifact
         uses: actions/upload-artifact@v4

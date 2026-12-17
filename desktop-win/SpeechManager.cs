@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Threading;
@@ -12,6 +13,7 @@ namespace TouchMe;
 internal sealed class SpeechManager : IDisposable
 {
     private readonly Dispatcher _dispatcher;
+    private readonly string? _voiceDirectoryPath;
 
     private SpeechSynthesizer? _synthesizer;
     private MediaPlayer? _player;
@@ -29,9 +31,13 @@ internal sealed class SpeechManager : IDisposable
 
     public string SelectedVoiceDescription { get; private set; } = "unavailable";
 
-    public SpeechManager(Dispatcher dispatcher)
+    public SpeechManager(Dispatcher dispatcher, string? voiceDirectoryPath = null)
     {
         _dispatcher = dispatcher;
+        if (!string.IsNullOrWhiteSpace(voiceDirectoryPath) && Directory.Exists(voiceDirectoryPath))
+        {
+            _voiceDirectoryPath = voiceDirectoryPath;
+        }
         InitializeEngine();
     }
 
@@ -63,17 +69,35 @@ internal sealed class SpeechManager : IDisposable
             _synthesizer = null;
             SelectedVoiceDescription = "unavailable";
         }
+
+        if (_voiceDirectoryPath is not null)
+        {
+            var clipCount = Directory.EnumerateFiles(_voiceDirectoryPath, "*.mp3").Count();
+            if (clipCount > 0)
+            {
+                SelectedVoiceDescription = $"VoicePack ({clipCount} clips) + fallback {SelectedVoiceDescription}";
+            }
+        }
     }
 
-    public void Speak(string text, int id)
+    public void Speak(string text, int id, string? voiceKey = null)
     {
         var clean = text.Trim();
-        if (string.IsNullOrEmpty(clean))
+        if (string.IsNullOrEmpty(clean) || _disposed)
         {
             return;
         }
 
-        if (_synthesizer is null || _disposed)
+        var voiceFile = ResolveVoiceFilePath(voiceKey);
+        if (voiceFile is not null)
+        {
+            Stop();
+            _session = new SpeechSession(id);
+            PlayVoiceFile(voiceFile, _session);
+            return;
+        }
+
+        if (_synthesizer is null)
         {
             return;
         }
@@ -81,6 +105,46 @@ internal sealed class SpeechManager : IDisposable
         Stop();
         _session = new SpeechSession(id);
         _ = SpeakAsync(clean, _session);
+    }
+
+    private string? ResolveVoiceFilePath(string? voiceKey)
+    {
+        if (_voiceDirectoryPath is null || string.IsNullOrWhiteSpace(voiceKey))
+        {
+            return null;
+        }
+        foreach (var ch in voiceKey)
+        {
+            var ok = (ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '-';
+            if (!ok) return null;
+        }
+        var path = Path.Combine(_voiceDirectoryPath, $"{voiceKey}.mp3");
+        return File.Exists(path) ? path : null;
+    }
+
+    private void PlayVoiceFile(string filePath, SpeechSession session)
+    {
+        try
+        {
+            _currentSource = MediaSource.CreateFromUri(new Uri(filePath));
+            var item = new MediaPlaybackItem(_currentSource);
+            var player = _player = new MediaPlayer();
+            player.AudioCategory = MediaPlayerAudioCategory.Speech;
+            player.Volume = 0.96;
+            player.MediaOpened += (_, _) => _dispatcher.InvokeAsync(() => session.Start(SpeechStarted));
+            player.MediaEnded += (_, _) => _dispatcher.InvokeAsync(() => CompleteIfCurrent(session));
+            player.MediaFailed += (_, args) =>
+            {
+                var error = $"{args.Error} - {args.ErrorMessage}";
+                _dispatcher.InvokeAsync(() => CompleteIfCurrent(session, error));
+            };
+            player.Source = item;
+            player.Play();
+        }
+        catch (Exception ex)
+        {
+            CompleteIfCurrent(session, ex.Message);
+        }
     }
 
     public void Stop()

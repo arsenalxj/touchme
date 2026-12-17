@@ -102,6 +102,18 @@ for part in "${REQUIRED_PARTS[@]}"; do
   cp "${src}" "${dst}"
 done
 
+VOICE_SRC="${PROJECT_ROOT}/parts/voice"
+if [[ -d "${VOICE_SRC}" ]]; then
+  VOICE_DST="${PARTS_DST}/voice"
+  mkdir -p "${VOICE_DST}"
+  cp "${VOICE_SRC}"/*.mp3 "${VOICE_DST}/"
+  if [[ -f "${VOICE_SRC}/voice_manifest.json" ]]; then
+    cp "${VOICE_SRC}/voice_manifest.json" "${VOICE_DST}/"
+  fi
+  VOICE_COUNT="$(find "${VOICE_DST}" -maxdepth 1 -name '*.mp3' | wc -l | tr -d ' ')"
+  echo "==> Staged ${VOICE_COUNT} voice clips."
+fi
+
 cat > "${CONTENTS_DIR}/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

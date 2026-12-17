@@ -70,7 +70,18 @@ final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Send
                 return
             }
             targetURL = partsDirectoryURL.appendingPathComponent(relPath)
-            mimeType = "image/png"
+            switch targetURL.pathExtension.lowercased() {
+            case "mp3":
+                mimeType = "audio/mpeg"
+            case "m4a":
+                mimeType = "audio/mp4"
+            case "wav":
+                mimeType = "audio/wav"
+            case "json":
+                mimeType = "application/json; charset=utf-8"
+            default:
+                mimeType = "image/png"
+            }
         } else {
             urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
             return

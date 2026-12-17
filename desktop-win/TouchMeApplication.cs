@@ -42,8 +42,6 @@ internal sealed class TouchMeApplication : Application
         base.OnStartup(e);
 
         RuntimeLogger.Reset();
-        _speech = new SpeechManager(Dispatcher);
-        RuntimeLogger.Log($"TouchMe (Windows) launched. Voice: {_speech.SelectedVoiceDescription}");
 
         var resources = ResourceLocator.Resolve();
         if (resources is null)
@@ -57,6 +55,10 @@ internal sealed class TouchMeApplication : Application
             Shutdown(1);
             return;
         }
+
+        var voiceDir = Path.Combine(resources.PartsDirectoryPath, "voice");
+        _speech = new SpeechManager(Dispatcher, voiceDir);
+        RuntimeLogger.Log($"TouchMe (Windows) launched. Voice: {_speech.SelectedVoiceDescription}");
         RuntimeLogger.Log($"Resources HTML={resources.StageHtmlPath} Parts={resources.PartsDirectoryPath} SharedRoot={resources.SharesRootDirectory}");
 
         SetupSpeechCallbacks();
@@ -532,8 +534,11 @@ internal sealed class TouchMeApplication : Application
                         root.TryGetProperty("id", out var idProp) && idProp.TryGetInt32(out var speechId))
                     {
                         var text = textProp.GetString() ?? string.Empty;
-                        RuntimeLogger.Log($"Speak: {text}");
-                        _speech?.Speak(text, speechId);
+                        var voiceKey = root.TryGetProperty("voiceKey", out var vkProp) && vkProp.ValueKind == JsonValueKind.String
+                            ? vkProp.GetString()
+                            : null;
+                        RuntimeLogger.Log($"Speak[{voiceKey ?? "tts"}]: {text}");
+                        _speech?.Speak(text, speechId, voiceKey);
                     }
                     break;
 

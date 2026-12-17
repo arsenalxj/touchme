@@ -10,6 +10,9 @@ final class SpeechManager: NSObject {
     private let synthesizer = AVSpeechSynthesizer()
     private let preferredVoice: AVSpeechSynthesisVoice?
     private var current: (utterance: AVSpeechUtterance, id: Int)?
+    private var voiceDirectoryURL: URL?
+    private var audioPlayer: AVAudioPlayer?
+    private var currentAudioID: Int?
 
     override init() {
         self.preferredVoice = Self.selectBestChineseFemaleVoice()
@@ -17,17 +20,52 @@ final class SpeechManager: NSObject {
         self.synthesizer.delegate = self
     }
 
-    var selectedVoiceDescription: String {
-        guard let v = preferredVoice else { return "system-default" }
-        return "\(v.name) (\(v.language), q=\(v.quality.rawValue))"
+    func configureVoiceDirectory(_ url: URL) {
+        var isDir: ObjCBool = false
+        if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue {
+            voiceDirectoryURL = url
+        } else {
+            voiceDirectoryURL = nil
+        }
     }
 
-    func speak(_ text: String, id: Int) {
+    var selectedVoiceDescription: String {
+        let fallback: String
+        if let v = preferredVoice {
+            fallback = "\(v.name) (\(v.language), q=\(v.quality.rawValue))"
+        } else {
+            fallback = "system-default"
+        }
+        if let dir = voiceDirectoryURL,
+           let items = try? FileManager.default.contentsOfDirectory(atPath: dir.path) {
+            let mp3Count = items.filter { $0.lowercased().hasSuffix(".mp3") }.count
+            if mp3Count > 0 {
+                return "VoicePack (\(mp3Count) clips) + fallback \(fallback)"
+            }
+        }
+        return fallback
+    }
+
+    func speak(_ text: String, id: Int, voiceKey: String? = nil) {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
 
-        if synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
+        stop()
+
+        if let voiceURL = resolveVoiceFileURL(for: voiceKey) {
+            do {
+                let player = try AVAudioPlayer(contentsOf: voiceURL)
+                player.delegate = self
+                player.volume = 0.96
+                if player.prepareToPlay(), player.play() {
+                    audioPlayer = player
+                    currentAudioID = id
+                    onStart?(id)
+                    return
+                }
+            } catch {
+                // Fall back to system synthesizer if pre-recorded audio fails to decode.
+            }
         }
 
         let utterance = AVSpeechUtterance(string: clean)
@@ -42,9 +80,32 @@ final class SpeechManager: NSObject {
     }
 
     func stop() {
+        if let player = audioPlayer {
+            let finishedID = currentAudioID
+            audioPlayer = nil
+            currentAudioID = nil
+            player.delegate = nil
+            player.stop()
+            if let finishedID {
+                onFinish?(finishedID)
+            }
+        }
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
+    }
+
+    private func resolveVoiceFileURL(for voiceKey: String?) -> URL? {
+        guard let dir = voiceDirectoryURL, let key = voiceKey, !key.isEmpty else { return nil }
+        let isValid = key.unicodeScalars.allSatisfy { scalar in
+            (scalar.value >= 48 && scalar.value <= 57) ||
+            (scalar.value >= 65 && scalar.value <= 90) ||
+            (scalar.value >= 97 && scalar.value <= 122) ||
+            scalar == "_" || scalar == "-"
+        }
+        guard isValid else { return nil }
+        let candidate = dir.appendingPathComponent("\(key).mp3")
+        return FileManager.default.fileExists(atPath: candidate.path) ? candidate : nil
     }
 
     private static func selectBestChineseFemaleVoice() -> AVSpeechSynthesisVoice? {
@@ -116,6 +177,29 @@ extension SpeechManager: AVSpeechSynthesizerDelegate {
         Task { @MainActor [weak self] in
             guard let self, let current, current.utterance === identity else { return }
             perform(self, current.id)
+        }
+    }
+}
+
+extension SpeechManager: AVAudioPlayerDelegate {
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        finishAudio(player)
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        finishAudio(player)
+    }
+
+    private nonisolated func finishAudio(_ player: AVAudioPlayer) {
+        nonisolated(unsafe) let identity = player
+        Task { @MainActor [weak self] in
+            guard let self, self.audioPlayer === identity else { return }
+            let finishedID = self.currentAudioID
+            self.audioPlayer = nil
+            self.currentAudioID = nil
+            if let finishedID {
+                self.onFinish?(finishedID)
+            }
         }
     }
 }

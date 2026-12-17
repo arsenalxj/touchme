@@ -40,13 +40,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         resetLog()
-        log("TouchMe launched. Voice: \(speech.selectedVoiceDescription)")
-
         guard let resources = ResourceSchemeHandler.resolveResourceURLs() else {
             log("Cannot locate stage.html and parts. Rebuild the app bundle or run from the source checkout.")
             NSApp.terminate(nil)
             return
         }
+        speech.configureVoiceDirectory(resources.partsDir.appendingPathComponent("voice", isDirectory: true))
+        log("TouchMe launched. Voice: \(speech.selectedVoiceDescription)")
         log("Resources HTML=\(resources.stageHTML.path) Parts=\(resources.partsDir.path)")
 
         setupSpeechCallbacks()
@@ -423,8 +423,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             }
         case "speak":
             if let text = payload["text"] as? String, let id = payload["id"] as? Int, !state.muted {
-                log("Speak: \(text)")
-                speech.speak(text, id: id)
+                let voiceKey = payload["voiceKey"] as? String
+                log("Speak[\(voiceKey ?? "tts")]: \(text)")
+                speech.speak(text, id: id, voiceKey: voiceKey)
             }
         case "stopSpeak":
             isSpeaking = false
